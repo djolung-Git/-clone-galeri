@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (! Schema::hasColumn('media', 'deleted_at')) {
+        if (Schema::hasTable('media') && ! Schema::hasColumn('media', 'deleted_at')) {
             Schema::table('media', function (Blueprint $table): void {
                 $table->softDeletes();
             });
@@ -17,7 +17,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (Schema::hasColumn('media', 'deleted_at')) {
+        if (Schema::hasTable('media') && Schema::hasColumn('media', 'deleted_at')) {
             Schema::table('media', function (Blueprint $table): void {
                 $table->dropSoftDeletes();
             });

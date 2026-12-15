@@ -73,6 +73,7 @@ return new class extends Migration
 
             $table->timestampTz('published_at')->nullable();
 
+            $table->softDeletes();
             $table->timestampsTz();
 
             $table->index(

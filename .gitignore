@@ -64,3 +64,45 @@ Thumbs.db
 *.log
 *.tmp
 *.temp
+
+# ===== PRIVATE AND RUNTIME DATA =====
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# User uploads and private media
+/storage/app/private/
+/storage/app/public/
+/public/storage
+
+# Runtime files
+/storage/logs/
+/storage/framework/cache/
+/storage/framework/sessions/
+/storage/framework/views/
+/bootstrap/cache/*.php
+
+# Local database and backups
+/database/*.sqlite
+/database/*.sqlite-*
+/database/backups/
+/backups/
+*.dump
+*.dump.gz
+*.backup
+*.sql.gz
+
+# Configuration and source backups
+*.bak
+*.bak-*
+*.before-*
+
+# Private credentials and certificates
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Logs
+*.log
