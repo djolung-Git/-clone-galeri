@@ -72,6 +72,22 @@ jobs:
           APP="/home/ghrunner/apps/galeri-sekolah"
           cd "$APP"
 
+          # Git does not retain empty Laravel runtime directories after clone.
+          # Create all writable paths before Composer scripts, Artisan, or HTTP requests.
+          mkdir -p \
+            storage/app/private \
+            storage/app/public \
+            storage/framework/cache/data \
+            storage/framework/sessions \
+            storage/framework/views \
+            storage/logs \
+            bootstrap/cache
+          chmod -R u+rwX storage bootstrap/cache
+          test -d storage/framework/views
+          test -d storage/framework/cache/data
+          test -d storage/framework/sessions
+          test -d bootstrap/cache
+
           php -v
           php -m | grep -E '^(pdo_pgsql|pgsql|mbstring|openssl|curl|dom|fileinfo|gd|intl|zip)$'
           composer install --no-interaction --prefer-dist --no-progress --no-scripts
