@@ -3,7 +3,7 @@ name: Deploy Galeri landing page to Debian preview
 on:
   push:
     branches:
-      - ops/deploy-landing-preview-v3
+      - ops/deploy-landing-preview-v4
 
 permissions:
   contents: read
@@ -14,6 +14,11 @@ jobs:
     runs-on: [self-hosted, Linux, X64]
     timeout-minutes: 5
     steps:
+      - name: Set up Node.js for Vite assets
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
       - name: Update the existing preview checkout safely
         shell: bash
         run: |
