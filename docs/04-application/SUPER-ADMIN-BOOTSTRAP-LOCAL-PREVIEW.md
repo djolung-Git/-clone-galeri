@@ -62,6 +62,17 @@ CLI akan meminta:
 
 Username 4–32 karakter, lowercase, hanya huruf/angka/titik/underscore/hyphen, harus diawali dan diakhiri huruf atau angka, dan tidak boleh menggunakan nama yang dicadangkan seperti `admin`, `root`, atau `superadmin`. Email bersifat opsional. Login aplikasi menggunakan username dan password, bukan email.
 
+## Status persiapan RBAC
+
+GitHub Actions run #15 sukses menjalankan `RolePermissionSeeder` pada database preview. Hasil query menggunakan koneksi runtime `galeri_app` membuktikan:
+- Empat role tersedia: `documentation_editor`, `student`, `super_admin`, dan `teacher`.
+- Role `super_admin` memiliki 17 permission.
+- Role dan permission dapat dibaca oleh koneksi aplikasi.
+
+Run #15 hanya menyiapkan katalog role/permission. **Akun superadmin belum dibuat oleh workflow tersebut.** Akun dibuat terpisah melalui prompt CLI di bawah, setelah operator mengisi data akun dan password.
+
+[Lihat GitHub Actions run #15](https://github.com/djolung-Git/-clone-galeri/actions/runs/49869243011).
+
 ## Verifikasi setelah bootstrap
 
 Output command harus menunjukkan:
