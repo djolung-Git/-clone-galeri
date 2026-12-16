@@ -29,10 +29,24 @@ jobs:
           test "$(git rev-parse --show-toplevel)" = "$APP"
           test "$(git branch --show-current)" = "$BRANCH"
 
-          # Do not overwrite any local tracked edits or unexpected untracked files.
+          # Preserve local Caddyfile and its timestamped backups; never overwrite them.
           git diff --quiet
           git diff --cached --quiet
-          UNTRACKED="$(git ls-files --others --exclude-standard | grep -v '^Caddyfile$' || true)"
+
+          # Remove only the exact temporary PHP diagnostics file created for this upload-limit check.
+          for CHECK_FILE in public/_php_check_*.php; do
+            [ -f "$CHECK_FILE" ] || continue
+            if grep -Fq "ini_get('upload_max_filesize')" "$CHECK_FILE" \
+              && grep -Fq "ini_get('post_max_size')" "$CHECK_FILE"; then
+              rm -f -- "$CHECK_FILE"
+              echo "Removed verified temporary PHP diagnostics file: $CHECK_FILE"
+            else
+              echo "Refusing to remove an unrecognized PHP file: $CHECK_FILE"
+              exit 1
+            fi
+          done
+
+          UNTRACKED="$(git ls-files --others --exclude-standard | grep -vE '^Caddyfile($|\.backup-[0-9]{8}-[0-9]{6}$)' || true)"
           if [ -n "$UNTRACKED" ]; then
             echo "Refusing deployment because unexpected untracked files exist:"
             printf '%s\n' "$UNTRACKED"
