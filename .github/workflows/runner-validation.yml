@@ -236,6 +236,25 @@ jobs:
           PGBIN="$PGROOT/usr/lib/postgresql/15/bin"
           export LD_LIBRARY_PATH="$PGROOT/usr/lib/x86_64-linux-gnu:$PGROOT/usr/lib/postgresql/15/lib:${LD_LIBRARY_PATH:-}"
           export PATH="$BIN:$PATH"
+          dump_preview_diagnostics() {
+            echo "=== RESPONSE DIAGNOSTICS ==="
+            grep -Eo 'SQLSTATE\\[[^]]+\\]: [^<]+' "$HOME/.local/var/galeri-home.html" | head -n 10 || true
+            grep -Eo 'Whoops|Internal Server Error|Server Error|Exception' "$HOME/.local/var/galeri-home.html" | sort -u || true
+            echo
+            echo "=== LARAVEL EXCEPTION SUMMARY ==="
+            if [ -f "$APP/storage/logs/laravel.log" ]; then
+              grep -E 'production\\.ERROR|local\\.ERROR|SQLSTATE|Exception|Error:' "$APP/storage/logs/laravel.log" | tail -n 50 || true
+            else
+              echo "Laravel log file not found."
+            fi
+            echo
+            echo "=== LISTENING PORTS ==="
+            ss -ltnp 2>/dev/null | grep -E ':8080|:5432' || true
+            echo
+            echo "=== WEB LOG ==="
+            tail -n 80 "$HOME/.local/var/galeri-web.log" 2>/dev/null || true
+          }
+
 
           cat > "$APP/Caddyfile" <<EOF
           {
@@ -297,6 +316,7 @@ jobs:
             done
             echo "Local HTTP status: ${CODE:-no response}"
             if [ "$CODE" != "200" ]; then
+              dump_preview_diagnostics
               systemctl --user --no-pager --full status galeri-local-postgresql.service galeri-local-web.service || true
               journalctl --user -u galeri-local-web.service -n 80 --no-pager || true
               exit 1
@@ -326,8 +346,7 @@ jobs:
             done
             echo "Temporary local HTTP status: ${CODE:-no response}"
             if [ "$CODE" != "200" ]; then
-              echo "=== WEB LOG ==="
-              tail -n 80 "$HOME/.local/var/galeri-web.log" || true
+              dump_preview_diagnostics
               exit 1
             fi
             echo "HTTP smoke test passed, but persistent services are not enabled."
