@@ -1,4 +1,4 @@
-name: Install Galeri Sekolah source on Debian runner
+name: Prepare Galeri Sekolah local preview
 
 on:
   push:
@@ -9,99 +9,86 @@ permissions:
   contents: read
 
 jobs:
-  install-source-and-preflight:
-    name: Install source and inspect local runtime options
+  prepare-preview:
+    name: Prepare PHP and frontend on Debian runner
     runs-on: [self-hosted, Linux, X64]
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
-      - name: Checkout Phase 2 application source
+      - name: Checkout Phase 2 source
         uses: actions/checkout@v4
         with:
           ref: feature/phase-2-identity-catalog
           path: app-source
           persist-credentials: false
 
-      - name: Install a separate working copy for local setup
+      - name: Install PHP 8.4 and Composer in runner tool cache
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: bcmath, ctype, curl, dom, fileinfo, gd, intl, mbstring, openssl, pcntl, pdo_pgsql, pgsql, tokenizer, xml, zip
+          tools: composer:v2
+          coverage: none
+
+      - name: Install Node.js for Vite assets
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          check-latest: true
+
+      - name: Install Composer dependencies
         shell: bash
         run: |
           set -euo pipefail
-          test "$(id -un)" = "ghrunner"
+          APP="/home/ghrunner/apps/galeri-sekolah"
+          test -f "$APP/artisan"
+          cd "$APP"
 
-          SOURCE="$GITHUB_WORKSPACE/app-source"
-          TARGET="/home/ghrunner/apps/galeri-sekolah"
+          echo "=== PHP ==="
+          php -v
+          php -m | sort
+          echo "=== COMPOSER ==="
+          composer --version
 
-          test -f "$SOURCE/artisan"
-          test -f "$SOURCE/composer.json"
-          test -f "$SOURCE/composer.lock"
+          composer install \
+            --no-interaction \
+            --prefer-dist \
+            --no-progress \
+            --no-scripts
 
-          mkdir -p /home/ghrunner/apps
-          if [ -e "$TARGET" ]; then
-            echo "STOP: $TARGET already exists. Refusing to overwrite it."
-            exit 1
-          fi
-
-          cp -a "$SOURCE" "$TARGET"
-          cd "$TARGET"
-
-          echo "=== INSTALLED SOURCE ==="
-          printf 'Path: %s\n' "$TARGET"
-          printf 'Branch: '
-          git branch --show-current
-          printf 'Commit: '
-          git rev-parse HEAD
-          printf 'Laravel entrypoint: '
-          test -f artisan && echo present
-          printf 'Composer lock: '
-          test -f composer.lock && echo present
-          printf 'Tracked .env file: '
-          if git ls-files --error-unmatch .env >/dev/null 2>&1; then
-            echo "UNEXPECTED - tracked"
-            exit 1
-          else
-            echo "not tracked"
-          fi
-
-      - name: Check whether non-root local serving is possible
+      - name: Build frontend assets
         shell: bash
         run: |
           set -euo pipefail
-          echo "=== USER AND PRIVILEGES ==="
-          id
-          if command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
-            echo "Non-interactive sudo: available"
-          else
-            echo "Non-interactive sudo: unavailable"
-          fi
+          APP="/home/ghrunner/apps/galeri-sekolah"
+          cd "$APP"
+          node --version
+          npm --version
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
 
-          echo
-          echo "=== RUNTIME TOOLS ==="
-          for tool in php composer node npm psql nginx ffmpeg vips docker podman curl ss ip; do
-            if command -v "$tool" >/dev/null 2>&1; then
-              printf '%-10s %s\n' "$tool" "$(command -v "$tool")"
-            else
-              printf '%-10s %s\n' "$tool" "NOT INSTALLED"
-            fi
-          done
+          echo "=== BUILT ASSETS ==="
+          test -s public/build/manifest.json
+          ls -lh public/build/manifest.json
+          du -sh public/build
 
+      - name: Inspect local PostgreSQL discovery and network
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "=== HOSTS ENTRY ==="
+          grep -nE '(^|[[:space:]])galeri([[:space:]]|$)' /etc/hosts || true
           echo
-          echo "=== USER SERVICE MANAGER ==="
-          if command -v loginctl >/dev/null 2>&1; then
-            loginctl show-user ghrunner -p Linger --no-pager 2>/dev/null || true
-          fi
-          if command -v systemctl >/dev/null 2>&1; then
-            systemctl --user is-system-running 2>&1 || true
-          fi
-
+          echo "=== DNS LOOKUP ==="
+          getent hosts galeri || true
           echo
-          echo "=== NETWORK ADDRESSES ==="
-          if command -v hostname >/dev/null 2>&1; then hostname -I || true; fi
-          if command -v ss >/dev/null 2>&1; then ss -ltn; fi
-
+          echo "=== LOCAL POSTGRES SOCKETS ==="
+          ls -la /var/run/postgresql 2>/dev/null || true
           echo
-          echo "=== DISK AND MEMORY ==="
-          df -h /home/ghrunner
-          free -h || true
-
+          echo "=== LOCAL DATABASE PROCESSES ==="
+          pgrep -a postgres || true
           echo
-          echo "=== LOCAL APP DIRECTORY ==="
-          du -sh /home/ghrunner/apps/galeri-sekolah
+          echo "=== NETWORK ROUTES ==="
+          ip route || true
+          echo
+          echo "=== RUNNER LOCAL IP ==="
+          hostname -I || true
