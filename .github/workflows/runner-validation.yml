@@ -10,24 +10,53 @@ permissions:
 
 jobs:
   prepare-preview:
-    name: Prepare PHP and frontend on Debian runner
+    name: Prepare local Galeri preview on Debian
     runs-on: [self-hosted, Linux, X64]
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
-      - name: Checkout Phase 2 source
+      - name: Checkout Phase 2 application
         uses: actions/checkout@v4
         with:
           ref: feature/phase-2-identity-catalog
           path: app-source
           persist-credentials: false
 
-      - name: Install PHP 8.4 and Composer in runner tool cache
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.4'
-          extensions: bcmath, ctype, curl, dom, fileinfo, gd, intl, mbstring, openssl, pcntl, pdo_pgsql, pgsql, tokenizer, xml, zip
-          tools: composer:v2
-          coverage: none
+      - name: Install standalone PHP runtime and Composer for ghrunner
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP="/home/ghrunner/apps/galeri-sekolah"
+          BIN="$HOME/.local/bin"
+          mkdir -p "$BIN" "$HOME/.local/var"
+
+          # Pinned official FrankenPHP release. Its static binary avoids system package installation.
+          curl --fail --location --retry 4 --retry-delay 2 \
+            "https://github.com/php/frankenphp/releases/download/v1.14.1/frankenphp-linux-x86_64" \
+            -o "$BIN/frankenphp"
+          echo "4848e2d82a9b48123b89bd68150abcd944591826106c2d0ba2c3aecb4bacfc75  $BIN/frankenphp" | sha256sum --check
+          chmod 0755 "$BIN/frankenphp"
+
+          echo "=== STANDALONE PHP ==="
+          "$BIN/frankenphp" php-cli --version
+          "$BIN/frankenphp" php-cli -m | tee "$HOME/.local/var/galeri-php-modules.txt"
+          grep -Fxq pdo_pgsql "$HOME/.local/var/galeri-php-modules.txt"
+
+          curl --fail --location --retry 4 --retry-delay 2 \
+            "https://getcomposer.org/download/latest-stable/composer.phar" \
+            -o "$BIN/composer.phar"
+
+          cat > "$BIN/php" <<'SH'
+          #!/bin/sh
+          exec /home/ghrunner/.local/bin/frankenphp php-cli "$@"
+          SH
+          cat > "$BIN/composer" <<'SH'
+          #!/bin/sh
+          exec /home/ghrunner/.local/bin/php /home/ghrunner/.local/bin/composer.phar "$@"
+          SH
+          chmod 0755 "$BIN/php" "$BIN/composer"
+          echo "=== COMPOSER ==="
+          export PATH="$BIN:$PATH"
+          composer --version
 
       - name: Install Node.js for Vite assets
         uses: actions/setup-node@v4
@@ -35,60 +64,224 @@ jobs:
           node-version: '22'
           check-latest: true
 
-      - name: Install Composer dependencies
+      - name: Install Composer and frontend dependencies
         shell: bash
         run: |
           set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
           APP="/home/ghrunner/apps/galeri-sekolah"
-          test -f "$APP/artisan"
           cd "$APP"
 
-          echo "=== PHP ==="
           php -v
-          php -m | sort
-          echo "=== COMPOSER ==="
-          composer --version
+          php -m | grep -E '^(pdo_pgsql|pgsql|mbstring|openssl|curl|dom|fileinfo|gd|intl|zip)$'
+          composer install --no-interaction --prefer-dist --no-progress --no-scripts
 
-          composer install \
-            --no-interaction \
-            --prefer-dist \
-            --no-progress \
-            --no-scripts
-
-      - name: Build frontend assets
-        shell: bash
-        run: |
-          set -euo pipefail
-          APP="/home/ghrunner/apps/galeri-sekolah"
-          cd "$APP"
           node --version
           npm --version
-          npm ci --ignore-scripts --no-audit --no-fund
+          npm ci --no-audit --no-fund
           npm run build
-
-          echo "=== BUILT ASSETS ==="
           test -s public/build/manifest.json
-          ls -lh public/build/manifest.json
-          du -sh public/build
 
-      - name: Inspect local PostgreSQL discovery and network
+      - name: Prepare isolated PostgreSQL 15 for local preview
         shell: bash
         run: |
           set -euo pipefail
-          echo "=== HOSTS ENTRY ==="
-          grep -nE '(^|[[:space:]])galeri([[:space:]]|$)' /etc/hosts || true
-          echo
-          echo "=== DNS LOOKUP ==="
-          getent hosts galeri || true
-          echo
-          echo "=== LOCAL POSTGRES SOCKETS ==="
-          ls -la /var/run/postgresql 2>/dev/null || true
-          echo
-          echo "=== LOCAL DATABASE PROCESSES ==="
-          pgrep -a postgres || true
-          echo
-          echo "=== NETWORK ROUTES ==="
-          ip route || true
-          echo
-          echo "=== RUNNER LOCAL IP ==="
-          hostname -I || true
+          APP="/home/ghrunner/apps/galeri-sekolah"
+          PGROOT="$HOME/.local/opt/galeri-postgres"
+          PGDATA="$HOME/.local/var/galeri-pgdata"
+          PGBIN="$PGROOT/usr/lib/postgresql/15/bin"
+          mkdir -p "$PGROOT" "$HOME/.local/var" "$HOME/.local/var/pgsocket"
+
+          # Extract signed Debian packages into the runner user's home; no system packages are installed.
+          cd /tmp
+          rm -f postgresql-15_*.deb postgresql-client-15_*.deb libpq5_*.deb libllvm14_*.deb
+          apt-get download postgresql-15 postgresql-client-15 libpq5 libllvm14
+          for package in postgresql-15_*.deb postgresql-client-15_*.deb libpq5_*.deb libllvm14_*.deb; do
+            test -f "$package"
+            dpkg-deb --extract "$package" "$PGROOT"
+            rm -f "$package"
+          done
+
+          test -x "$PGBIN/initdb"
+          test -x "$PGBIN/postgres"
+          test -x "$PGBIN/pg_ctl"
+          test -x "$PGBIN/psql"
+
+          export LD_LIBRARY_PATH="$PGROOT/usr/lib/x86_64-linux-gnu:$PGROOT/usr/lib/postgresql/15/lib:${LD_LIBRARY_PATH:-}"
+          if ldd "$PGBIN/postgres" | grep -q 'not found'; then
+            echo "A PostgreSQL runtime library is missing:"
+            ldd "$PGBIN/postgres" | grep 'not found' || true
+            exit 1
+          fi
+
+          if [ ! -f "$PGDATA/PG_VERSION" ]; then
+            if [ -d "$PGDATA" ] && [ -n "$(find "$PGDATA" -mindepth 1 -print -quit)" ]; then
+              echo "Refusing to overwrite non-empty PostgreSQL data directory: $PGDATA"
+              exit 1
+            fi
+            mkdir -p "$PGDATA"
+            chmod 0700 "$PGDATA"
+            ADMIN_PASSWORD="$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')"
+            printf '%s\n' "$ADMIN_PASSWORD" > "$HOME/.local/var/galeri-pg-admin-password"
+            chmod 0600 "$HOME/.local/var/galeri-pg-admin-password"
+            "$PGBIN/initdb" -D "$PGDATA" -U galeri_local_admin \
+              --auth-local=trust --auth-host=scram-sha-256 \
+              --pwfile="$HOME/.local/var/galeri-pg-admin-password" \
+              --encoding=UTF8 --no-locale \
+              --share-path="$PGROOT/usr/share/postgresql/15"
+          fi
+
+          cat >> "$PGDATA/postgresql.conf" <<EOF
+          listen_addresses = '127.0.0.1'
+          port = 5432
+          unix_socket_directories = '$HOME/.local/var/pgsocket'
+          password_encryption = 'scram-sha-256'
+          EOF
+
+          cat > "$PGDATA/pg_hba.conf" <<'EOF'
+          local all all trust
+          host all all 127.0.0.1/32 scram-sha-256
+          EOF
+          chmod 0600 "$PGDATA/pg_hba.conf"
+
+          "$PGBIN/pg_ctl" -D "$PGDATA" -l "$PGDATA/server.log" \
+            -o "-p 5432 -h 127.0.0.1 -k $HOME/.local/var/pgsocket" -w start
+
+          ADMIN_PASSWORD="$(cat "$HOME/.local/var/galeri-pg-admin-password")"
+          APP_DB_PASSWORD="$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')"
+          export PGPASSWORD="$ADMIN_PASSWORD"
+          "$PGBIN/psql" -h 127.0.0.1 -p 5432 -U galeri_local_admin -d postgres \
+            -v ON_ERROR_STOP=1 \
+            -c "CREATE ROLE galeri_app LOGIN PASSWORD '$APP_DB_PASSWORD';" \
+            -c "CREATE DATABASE galeri_sekolah_local OWNER galeri_app;"
+          unset PGPASSWORD ADMIN_PASSWORD
+
+          cat > "$APP/.env" <<EOF
+          APP_NAME="Galeri Sekolah"
+          APP_ENV=local
+          APP_KEY=
+          APP_DEBUG=true
+          APP_URL=http://10.22.22.17:8080
+          EVENT_CATALOG_ENABLED=true
+          DB_CONNECTION=pgsql
+          DB_HOST=127.0.0.1
+          DB_PORT=5432
+          DB_DATABASE=galeri_sekolah_local
+          DB_USERNAME=galeri_app
+          DB_PASSWORD=$APP_DB_PASSWORD
+          APP_LOCALE=id
+          APP_FALLBACK_LOCALE=id
+          APP_FAKER_LOCALE=id_ID
+          APP_TIMEZONE=Asia/Jakarta
+          LOG_CHANNEL=stack
+          LOG_LEVEL=debug
+          SESSION_DRIVER=file
+          CACHE_STORE=file
+          QUEUE_CONNECTION=sync
+          FILESYSTEM_DISK=local
+          MAIL_MAILER=log
+          EOF
+          chmod 0600 "$APP/.env"
+          unset APP_DB_PASSWORD
+
+          export PATH="$HOME/.local/bin:$PATH"
+          cd "$APP"
+          php artisan key:generate --force
+          php artisan package:discover --ansi
+          php artisan migrate --force
+          php artisan route:list --except-vendor
+
+      - name: Configure local HTTP preview and smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP="/home/ghrunner/apps/galeri-sekolah"
+          BIN="$HOME/.local/bin"
+          PGROOT="$HOME/.local/opt/galeri-postgres"
+          PGDATA="$HOME/.local/var/galeri-pgdata"
+          PGBIN="$PGROOT/usr/lib/postgresql/15/bin"
+          export LD_LIBRARY_PATH="$PGROOT/usr/lib/x86_64-linux-gnu:$PGROOT/usr/lib/postgresql/15/lib:${LD_LIBRARY_PATH:-}"
+          export PATH="$BIN:$PATH"
+
+          cat > "$APP/Caddyfile" <<EOF
+          {
+            auto_https off
+          }
+          :8080 {
+            root * $APP/public
+            encode zstd gzip
+            php_server
+          }
+          EOF
+
+          mkdir -p "$HOME/.config/systemd/user"
+          cat > "$HOME/.config/systemd/user/galeri-local-postgresql.service" <<EOF
+          [Unit]
+          Description=Galeri Sekolah local PostgreSQL 15
+          After=default.target
+          [Service]
+          Type=simple
+          Environment=LD_LIBRARY_PATH=$PGROOT/usr/lib/x86_64-linux-gnu:$PGROOT/usr/lib/postgresql/15/lib
+          ExecStart=$PGBIN/postgres -D $PGDATA
+          Restart=on-failure
+          RestartSec=3
+          [Install]
+          WantedBy=default.target
+          EOF
+
+          cat > "$HOME/.config/systemd/user/galeri-local-web.service" <<EOF
+          [Unit]
+          Description=Galeri Sekolah local preview web
+          Requires=galeri-local-postgresql.service
+          After=galeri-local-postgresql.service
+          [Service]
+          Type=simple
+          WorkingDirectory=$APP
+          Environment=HOME=$HOME
+          Environment=PATH=$BIN:/usr/bin:/bin
+          ExecStart=$BIN/frankenphp run --config $APP/Caddyfile
+          Restart=on-failure
+          RestartSec=3
+          [Install]
+          WantedBy=default.target
+          EOF
+          chmod 0600 "$APP/Caddyfile" "$HOME/.config/systemd/user/galeri-local-postgresql.service" "$HOME/.config/systemd/user/galeri-local-web.service"
+
+          # First verify the app with short-lived processes. The systemd user services are prepared separately.
+          "$PGBIN/pg_ctl" -D "$PGDATA" -w stop
+          "$PGBIN/pg_ctl" -D "$PGDATA" -l "$PGDATA/server.log" \
+            -o "-p 5432 -h 127.0.0.1 -k $HOME/.local/var/pgsocket" -w start
+
+          "$BIN/frankenphp" run --config "$APP/Caddyfile" > "$HOME/.local/var/galeri-web.log" 2>&1 &
+          WEB_PID=$!
+          cleanup() {
+            kill "$WEB_PID" 2>/dev/null || true
+            "$PGBIN/pg_ctl" -D "$PGDATA" -m fast -w stop >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+
+          CODE=""
+          for attempt in $(seq 1 20); do
+            CODE="$(curl --silent --output "$HOME/.local/var/galeri-home.html" --write-out '%{http_code}' http://127.0.0.1:8080 || true)"
+            [ "$CODE" = "200" ] && break
+            sleep 1
+          done
+          echo "Local HTTP status: ${CODE:-no response}"
+          if [ "$CODE" != "200" ]; then
+            echo "=== WEB LOG ==="
+            tail -n 80 "$HOME/.local/var/galeri-web.log" || true
+            exit 1
+          fi
+          echo "Local Laravel page returned HTTP 200."
+          echo "App source: $APP"
+          echo "Local preview URL: http://10.22.22.17:8080"
+
+          if [ -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/bus" ]; then
+            systemctl --user daemon-reload
+            systemctl --user enable --now galeri-local-postgresql.service
+            systemctl --user enable --now galeri-local-web.service
+            systemctl --user --no-pager --full status galeri-local-postgresql.service galeri-local-web.service
+          else
+            echo "Persistent user services are prepared but not started."
+            echo "A root administrator must run: loginctl enable-linger ghrunner"
+          fi
