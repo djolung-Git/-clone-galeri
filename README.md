@@ -50,6 +50,7 @@ Rust tidak digunakan pada tahap awal. Pemrosesan gambar/video dikerjakan oleh li
 - [Debian 13 Server Baseline](docs/03-server/DEBIAN-13-BASELINE.md)
 - [Server Installation Plan](docs/03-server/INSTALLATION-PLAN.md)
 - [Local Preview Deployment Report (2026-12-17)](docs/03-server/LOCAL-PREVIEW-DEPLOYMENT-2026-12-17.md)
+- [Local Preview Super Admin Bootstrap](docs/04-application/SUPER-ADMIN-BOOTSTRAP-LOCAL-PREVIEW.md)
 - [Production Readiness Checklist](docs/03-server/PRODUCTION-READINESS-CHECKLIST.md)
 - [Read-only Server Preflight Script](scripts/server-preflight.sh)
 - [Debian 13 Runtime Installer](scripts/install-runtime-packages.sh)
