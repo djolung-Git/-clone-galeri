@@ -162,9 +162,14 @@ jobs:
 
           DB_EXISTS="$("$PGBIN/psql" -h 127.0.0.1 -p 5432 -U galeri_local_admin -d postgres -Atqc "SELECT 1 FROM pg_database WHERE datname = 'galeri_sekolah_local'")"
           if [ "$DB_EXISTS" != "1" ]; then
-            "$PGBIN/createdb" -h 127.0.0.1 -p 5432 -U galeri_local_admin -O galeri_app galeri_sekolah_local
+            "$PGBIN/createdb" -h 127.0.0.1 -p 5432 -U galeri_local_admin -O galeri_local_admin galeri_sekolah_local
+          else
+            "$PGBIN/psql" -h 127.0.0.1 -p 5432 -U galeri_local_admin -d postgres -v ON_ERROR_STOP=1 \
+              -c "ALTER DATABASE galeri_sekolah_local OWNER TO galeri_local_admin;"
           fi
 
+          printf '%s\n' "$APP_DB_PASSWORD" > "$HOME/.local/var/galeri-app-password"
+          chmod 0600 "$HOME/.local/var/galeri-app-password"
           unset PGPASSWORD ADMIN_PASSWORD
 
           cat > "$APP/.env" <<EOF
@@ -199,7 +204,25 @@ jobs:
           cd "$APP"
           php artisan key:generate --force
           php artisan package:discover --ansi
-          php artisan migrate --force
+
+          # Migrations must use the isolated database owner. The runtime role
+          # remains galeri_app and only receives grants from the migrations.
+          ADMIN_PASSWORD="$(cat "$HOME/.local/var/galeri-pg-admin-password")"
+          export DB_MIGRATOR_USERNAME=galeri_local_admin
+          export DB_MIGRATOR_PASSWORD="$ADMIN_PASSWORD"
+          php artisan migrate --database=pgsql_migrator --force --no-interaction
+          unset DB_MIGRATOR_USERNAME DB_MIGRATOR_PASSWORD ADMIN_PASSWORD
+
+          echo "=== VERIFY RUNTIME ROLE READ ACCESS ==="
+          APP_DB_PASSWORD="$(cat "$HOME/.local/var/galeri-app-password")"
+          export PGPASSWORD="$APP_DB_PASSWORD"
+          "$PGBIN/psql" -h 127.0.0.1 -p 5432 -U galeri_app -d galeri_sekolah_local -v ON_ERROR_STOP=1 \
+            -c "SELECT current_user;" \
+            -c "SELECT count(*) AS events FROM public.events;" \
+            -c "SELECT count(*) AS albums FROM public.albums;" \
+            -c "SELECT count(*) AS media FROM public.media;"
+          unset PGPASSWORD APP_DB_PASSWORD
+
           php artisan route:list --except-vendor
 
       - name: Configure local HTTP preview and smoke test
@@ -258,43 +281,59 @@ jobs:
           EOF
           chmod 0600 "$APP/Caddyfile" "$HOME/.config/systemd/user/galeri-local-postgresql.service" "$HOME/.config/systemd/user/galeri-local-web.service"
 
-          # First verify the app with short-lived processes. The systemd user services are prepared separately.
-          if ! "$PGBIN/pg_ctl" -D "$PGDATA" status >/dev/null 2>&1; then
-            "$PGBIN/pg_ctl" -D "$PGDATA" -l "$PGDATA/server.log" \
-              -o "-p 5432 -h 127.0.0.1 -k $HOME/.local/var/pgsocket" -w start
-          fi
-
-          "$BIN/frankenphp" run --config "$APP/Caddyfile" > "$HOME/.local/var/galeri-web.log" 2>&1 &
-          WEB_PID=$!
-          cleanup() {
-            kill "$WEB_PID" 2>/dev/null || true
-            "$PGBIN/pg_ctl" -D "$PGDATA" -m fast -w stop >/dev/null 2>&1 || true
-          }
-          trap cleanup EXIT
-
-          CODE=""
-          for attempt in $(seq 1 20); do
-            CODE="$(curl --silent --output "$HOME/.local/var/galeri-home.html" --write-out '%{http_code}' http://127.0.0.1:8080 || true)"
-            [ "$CODE" = "200" ] && break
-            sleep 1
-          done
-          echo "Local HTTP status: ${CODE:-no response}"
-          if [ "$CODE" != "200" ]; then
-            echo "=== WEB LOG ==="
-            tail -n 80 "$HOME/.local/var/galeri-web.log" || true
-            exit 1
-          fi
-          echo "Local Laravel page returned HTTP 200."
-          echo "App source: $APP"
-          echo "Local preview URL: http://10.22.22.17:8080"
-
-          if [ -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/bus" ]; then
+          RUNTIME_DIR="/run/user/$(id -u)"
+          if [ -S "$RUNTIME_DIR/bus" ]; then
+            export XDG_RUNTIME_DIR="$RUNTIME_DIR"
+            export DBUS_SESSION_BUS_ADDRESS="unix:path=$RUNTIME_DIR/bus"
             systemctl --user daemon-reload
             systemctl --user enable --now galeri-local-postgresql.service
             systemctl --user enable --now galeri-local-web.service
+
+            CODE=""
+            for attempt in $(seq 1 30); do
+              CODE="$(curl --silent --output "$HOME/.local/var/galeri-home.html" --write-out '%{http_code}' http://127.0.0.1:8080 || true)"
+              [ "$CODE" = "200" ] && break
+              sleep 1
+            done
+            echo "Local HTTP status: ${CODE:-no response}"
+            if [ "$CODE" != "200" ]; then
+              systemctl --user --no-pager --full status galeri-local-postgresql.service galeri-local-web.service || true
+              journalctl --user -u galeri-local-web.service -n 80 --no-pager || true
+              exit 1
+            fi
             systemctl --user --no-pager --full status galeri-local-postgresql.service galeri-local-web.service
+            echo "Persistent local preview is active."
           else
-            echo "Persistent user services are prepared but not started."
-            echo "ROOT ACTION REQUIRED: loginctl enable-linger ghrunner"
-            echo "Then rerun this workflow to start the persistent local preview."
+            echo "No systemd user bus. Checking local HTTP with temporary processes."
+            if ! "$PGBIN/pg_ctl" -D "$PGDATA" status >/dev/null 2>&1; then
+              "$PGBIN/pg_ctl" -D "$PGDATA" -l "$PGDATA/server.log" \
+                -o "-p 5432 -h 127.0.0.1 -k $HOME/.local/var/pgsocket" -w start
+            fi
+
+            "$BIN/frankenphp" run --config "$APP/Caddyfile" > "$HOME/.local/var/galeri-web.log" 2>&1 &
+            WEB_PID=$!
+            cleanup() {
+              kill "$WEB_PID" 2>/dev/null || true
+              "$PGBIN/pg_ctl" -D "$PGDATA" -m fast -w stop >/dev/null 2>&1 || true
+            }
+            trap cleanup EXIT
+
+            CODE=""
+            for attempt in $(seq 1 20); do
+              CODE="$(curl --silent --output "$HOME/.local/var/galeri-home.html" --write-out '%{http_code}' http://127.0.0.1:8080 || true)"
+              [ "$CODE" = "200" ] && break
+              sleep 1
+            done
+            echo "Temporary local HTTP status: ${CODE:-no response}"
+            if [ "$CODE" != "200" ]; then
+              echo "=== WEB LOG ==="
+              tail -n 80 "$HOME/.local/var/galeri-web.log" || true
+              exit 1
+            fi
+            echo "HTTP smoke test passed, but persistent services are not enabled."
+            echo "ROOT ACTION REQUIRED (one time): loginctl enable-linger ghrunner"
+            echo "After enabling linger, rerun this workflow to keep the site running."
           fi
+
+          echo "App source: $APP"
+          echo "LAN preview URL: http://10.22.22.17:8080"
