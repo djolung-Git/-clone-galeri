@@ -14,6 +14,10 @@ final class PublicGalleryController extends Controller
 {
     public function index(): View
     {
+        if (request()->route()?->getName() === 'home') {
+            return $this->landing();
+        }
+
         $events = Event::query()
             ->where('visibility', 'public')
             ->whereIn('status', ['open', 'closed'])
@@ -48,6 +52,64 @@ final class PublicGalleryController extends Controller
             ->paginate(12);
 
         return view('public-gallery.index', compact('events'));
+    }
+
+    private function landing(): View
+    {
+        $featuredAlbums = Album::query()
+            ->whereIn('status', ['open', 'closed'])
+            ->whereHas('event', fn (Builder $q) => $q->where('visibility', 'public')->whereIn('status', ['open', 'closed']))
+            ->whereHas('media', fn (Builder $media) => $this->publishedMedia($media))
+            ->with([
+                'event:id,public_id,title,starts_at',
+                'media' => function ($media): void {
+                    $media->reorder()
+                        ->where('media_type', 'image')
+                        ->where('processing_status', 'ready')
+                        ->where('moderation_status', 'approved')
+                        ->where('publication_status', 'published')
+                        ->orderByDesc('published_at')
+                        ->orderByDesc('created_at')
+                        ->limit(1);
+                },
+            ])
+            ->orderByDesc('created_at')
+            ->limit(5)
+            ->get();
+
+        $recentEvents = Event::query()
+            ->where('visibility', 'public')
+            ->whereIn('status', ['open', 'closed'])
+            ->whereHas('albums', function (Builder $query): void {
+                $query->whereIn('status', ['open', 'closed'])
+                    ->whereHas('media', fn (Builder $media) => $this->publishedMedia($media));
+            })
+            ->with([
+                'albums' => function ($query): void {
+                    $query->whereIn('status', ['open', 'closed'])
+                        ->whereHas('media', fn (Builder $media) => $this->publishedMedia($media))
+                        ->withCount([
+                            'media as public_media_count' => fn (Builder $media) => $this->publishedMedia($media),
+                        ])
+                        ->with([
+                            'media' => function ($media): void {
+                                $media->reorder()
+                                    ->where('media_type', 'image')
+                                    ->where('processing_status', 'ready')
+                                    ->where('moderation_status', 'approved')
+                                    ->where('publication_status', 'published')
+                                    ->orderByDesc('published_at')
+                                    ->orderByDesc('created_at')
+                                    ->limit(1);
+                            },
+                        ]);
+                },
+            ])
+            ->orderByDesc('starts_at')
+            ->limit(6)
+            ->get();
+
+        return view('landing', compact('featuredAlbums', 'recentEvents'));
     }
 
     public function event(Event $event): View
