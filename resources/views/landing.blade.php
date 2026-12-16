@@ -132,7 +132,9 @@
                         <div class="relative">
                             <div id="album-carousel" class="relative h-[330px] overflow-hidden rounded-[1.75rem] bg-slate-200 shadow-2xl shadow-slate-900/15 sm:h-[420px] lg:h-[470px]" aria-roledescription="carousel" aria-label="Album pilihan sekolah">
                                 @foreach ($featuredAlbums as $index => $album)
-                                    @php($cover = $album->media->first())
+                                    @php
+                                        $cover = $album->media->first();
+                                    @endphp
                                     <article class="gallery-slide {{ $index === 0 ? 'is-active' : '' }}" data-gallery-slide="{{ $index }}" aria-hidden="{{ $index === 0 ? 'false' : 'true' }}">
                                         <a href="{{ route('public.gallery.album', [$album->event, $album]) }}" class="group absolute inset-0 block" tabindex="{{ $index === 0 ? '0' : '-1' }}">
                                             <img
