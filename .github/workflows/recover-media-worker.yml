@@ -1,0 +1,61 @@
+name: Recover Galeri media worker
+
+on:
+  push:
+    branches:
+      - ops/recover-media-worker
+
+permissions:
+  contents: read
+
+jobs:
+  recover-media:
+    runs-on: [self-hosted, Linux, X64]
+    timeout-minutes: 3
+    steps:
+      - name: Restart media worker and verify queued uploads
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          APP="/home/ghrunner/apps/galeri-sekolah"
+          test "$(id -un)" = "ghrunner"
+          cd "$APP"
+          export PATH="/home/ghrunner/.local/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
+          RUNTIME_DIR="/run/user/$(id -u)"
+          export XDG_RUNTIME_DIR="$RUNTIME_DIR"
+          export DBUS_SESSION_BUS_ADDRESS="unix:path=$RUNTIME_DIR/bus"
+          test -S "$RUNTIME_DIR/bus"
+
+          echo "===== RESET PREVIOUS FAILED STATE ====="
+          systemctl --user reset-failed galeri-media-worker.service || true
+
+          echo
+          echo "===== START MEDIA WORKER ====="
+          systemctl --user start galeri-media-worker.service
+          sleep 8
+          systemctl --user --no-pager --full status galeri-media-worker.service || true
+
+          echo
+          echo "===== MEDIA PROCESSING RESULT ====="
+          php artisan tinker --execute='
+          dump([
+              "database" => DB::connection()->getDatabaseName(),
+              "media_summary" => DB::table("media")
+                  ->selectRaw("processing_status, moderation_status, publication_status, COUNT(*) AS total")
+                  ->groupBy("processing_status", "moderation_status", "publication_status")
+                  ->orderBy("processing_status")
+                  ->get(),
+              "remaining_media_jobs" => DB::table("jobs")->where("queue", "media")->count(),
+              "failed_jobs_count" => DB::table("failed_jobs")->count(),
+          ]);
+          '
+
+          echo
+          echo "===== RECENT WORKER LOG ====="
+          journalctl --user -u galeri-media-worker.service -n 60 --no-pager || true
+
+          echo
+          echo "===== FINAL SERVICE STATE ====="
+          systemctl --user is-active galeri-local-postgresql.service
+          systemctl --user is-active galeri-local-web.service
+          systemctl --user is-active galeri-media-worker.service
