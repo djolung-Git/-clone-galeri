@@ -62,10 +62,11 @@
                         <img src="{{ route('public.gallery.media.file', [$album->event, $album, $album->media->first(), 'thumbnail']) }}"
                              alt="{{ $album->media->first()->caption ?: ($album->media->first()->title ?: 'Dokumentasi kegiatan sekolah') }}"
                              class="h-full w-full object-cover">
-                        <div class="absolute inset-0 bg-gradient-to-b from-slate-950/85 via-slate-950/75 to-slate-950"></div>
+                        <div class="absolute inset-0 bg-gradient-to-b from-slate-950/50 via-slate-950/40 to-slate-950/60"></div>
                     </div>
                 @empty
-                    <div class="absolute inset-0 bg-gradient-to-b from-slate-950 via-slate-950 to-slate-950"></div>
+                    <div class="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-950 to-blue-950"></div>
+                    <svg class="absolute inset-0 opacity-10" preserveAspectRatio="none" viewBox="0 0 1200 800"><defs><pattern id="dots" x="40" y="40" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="2" fill="white"/></pattern></defs><rect width="1200" height="800" fill="url(#dots)"/></svg>
                 @endforelse
             </div>
 
