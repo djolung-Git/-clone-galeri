@@ -1,0 +1,1 @@
+Deploy the school building inspired landing page color palette to Debian preview.
