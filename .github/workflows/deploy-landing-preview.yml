@@ -3,7 +3,7 @@ name: Deploy Galeri landing page to Debian preview
 on:
   push:
     branches:
-      - ops/deploy-landing-preview-v8
+      - ops/deploy-landing-preview-v9
 
 permissions:
   contents: read
@@ -26,7 +26,7 @@ jobs:
 
           APP="/home/ghrunner/apps/galeri-sekolah"
           BRANCH="feature/phase-2-identity-catalog"
-          EXPECTED_COMMIT="94941ce80a63fb5f48fe4b9a78b03aba3c1bbef9"
+          EXPECTED_COMMIT="00ce222f688a0f4ca260cac44ef8f404bbf624e2"
 
           test "$(id -un)" = "ghrunner"
           test -d "$APP/.git"
@@ -65,6 +65,8 @@ jobs:
           test "$ACTUAL_COMMIT" = "$EXPECTED_COMMIT"
           grep -Fq 'gallery-slide.is-active' resources/views/landing.blade.php
           grep -Fq 'Setiap Momen,' resources/views/landing.blade.php
+          grep -Fq -- '--school-terracotta: #A65338' resources/views/landing.blade.php
+          ! grep -Eq 'blue-[0-9]+' resources/views/landing.blade.php
 
           export PATH="/home/ghrunner/.local/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
           npm ci --no-audit --no-fund
