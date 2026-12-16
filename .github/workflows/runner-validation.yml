@@ -181,8 +181,22 @@ jobs:
           EOF
           chmod 0600 "$PGDATA/pg_hba.conf"
 
-          "$PGBIN/pg_ctl" -D "$PGDATA" -l "$PGDATA/server.log" \
-            -o "-p 5432 -h 127.0.0.1 -k $HOME/.local/var/pgsocket -c password_encryption=scram-sha-256" -w start
+          # Stop any previous preview services before taking a temporary migration lock.
+          RUNTIME_DIR="/run/user/$(id -u)"
+          if [ -S "$RUNTIME_DIR/bus" ]; then
+            export XDG_RUNTIME_DIR="$RUNTIME_DIR"
+            export DBUS_SESSION_BUS_ADDRESS="unix:path=$RUNTIME_DIR/bus"
+            systemctl --user stop galeri-local-web.service >/dev/null 2>&1 || true
+            systemctl --user stop galeri-local-postgresql.service >/dev/null 2>&1 || true
+          fi
+
+          # Reuse a still-running isolated cluster instead of failing with "already running".
+          if "$PGBIN/pg_ctl" -D "$PGDATA" status >/dev/null 2>&1; then
+            echo "Reusing the existing isolated PostgreSQL preview process."
+          else
+            "$PGBIN/pg_ctl" -D "$PGDATA" -l "$PGDATA/server.log" \
+              -o "-p 5432 -h 127.0.0.1 -k $HOME/.local/var/pgsocket -c password_encryption=scram-sha-256" -w start
+          fi
 
           ADMIN_PASSWORD="$(cat "$HOME/.local/var/galeri-pg-admin-password")"
           APP_DB_PASSWORD="$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')"
@@ -338,6 +352,26 @@ jobs:
           chmod 0600 "$APP/Caddyfile" "$HOME/.config/systemd/user/galeri-local-postgresql.service" "$HOME/.config/systemd/user/galeri-local-web.service"
 
           RUNTIME_DIR="/run/user/$(id -u)"
+          CURRENT_USER="$(id -un)"
+          LINGER_STATE="$(loginctl show-user "$CURRENT_USER" -p Linger --value 2>/dev/null || true)"
+          echo "systemd linger state for $CURRENT_USER: ${LINGER_STATE:-unknown}"
+          if [ "$LINGER_STATE" != "yes" ]; then
+            echo "Attempting one-time linger activation using non-interactive sudo."
+            if sudo -n loginctl enable-linger "$CURRENT_USER"; then
+              echo "Linger enabled for $CURRENT_USER."
+            else
+              echo "Passwordless sudo is not available for loginctl; an administrator must enable linger."
+            fi
+          fi
+
+          # Enabling linger can start the user manager asynchronously; wait briefly for its bus.
+          for attempt in $(seq 1 30); do
+            [ -S "$RUNTIME_DIR/bus" ] && break
+            sleep 1
+          done
+
+          LINGER_STATE="$(loginctl show-user "$CURRENT_USER" -p Linger --value 2>/dev/null || true)"
+          echo "systemd linger state after setup: ${LINGER_STATE:-unknown}"
           if [ -S "$RUNTIME_DIR/bus" ]; then
             export XDG_RUNTIME_DIR="$RUNTIME_DIR"
             export DBUS_SESSION_BUS_ADDRESS="unix:path=$RUNTIME_DIR/bus"
@@ -363,6 +397,14 @@ jobs:
               journalctl --user -u galeri-local-web.service -n 80 --no-pager || true
               exit 1
             fi
+
+            LAN_CODE="$(curl --silent --output /dev/null --write-out '%{http_code}' http://10.22.22.17:8080 || true)"
+            echo "LAN-interface HTTP status: ${LAN_CODE:-no response}"
+            if [ "$LAN_CODE" != "200" ]; then
+              dump_preview_diagnostics
+              exit 1
+            fi
+
             systemctl --user --no-pager --full status galeri-local-postgresql.service galeri-local-web.service
             echo "Persistent local preview is active."
           else
@@ -391,7 +433,15 @@ jobs:
               dump_preview_diagnostics
               exit 1
             fi
-            echo "HTTP smoke test passed, but persistent services are not enabled."
+
+            LAN_CODE="$(curl --silent --output /dev/null --write-out '%{http_code}' http://10.22.22.17:8080 || true)"
+            echo "Temporary LAN-interface HTTP status: ${LAN_CODE:-no response}"
+            if [ "$LAN_CODE" != "200" ]; then
+              dump_preview_diagnostics
+              exit 1
+            fi
+
+            echo "HTTP smoke tests passed, but persistent services are not enabled."
             echo "ROOT ACTION REQUIRED (one time): loginctl enable-linger ghrunner"
             echo "After enabling linger, rerun this workflow to keep the site running."
           fi
