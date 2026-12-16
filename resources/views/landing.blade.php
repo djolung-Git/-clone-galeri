@@ -8,6 +8,12 @@
     <title>Galeri Sekolah SMKN 1 Krangkeng</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
+        :root {
+            --smkn-kretek: #1F5C3D;
+            --smkn-kretek-deep: #143E2A;
+            --smkn-kretek-soft: #E7F4ED;
+            --smkn-gold: #F4C84A;
+        }
         .carousel-transition { transition: transform 0.5s ease-in-out; }
         .carousel-active { transform: scale(1.05); }
         .prefers-reduced-motion .carousel-transition, .prefers-reduced-motion .carousel-active { transition: none; }
@@ -65,7 +71,7 @@
                         <div class="absolute inset-0 bg-gradient-to-b from-slate-950/50 via-slate-950/40 to-slate-950/60"></div>
                     </div>
                 @empty
-                    <div class="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-950 to-blue-950"></div>
+                    <div class="absolute inset-0 bg-gradient-to-br from-[color:var(--smkn-kretek-deep)] via-slate-950 to-slate-900"></div>
                     <svg class="absolute inset-0 opacity-10" preserveAspectRatio="none" viewBox="0 0 1200 800"><defs><pattern id="dots" x="40" y="40" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="2" fill="white"/></pattern></defs><rect width="1200" height="800" fill="url(#dots)"/></svg>
                 @endforelse
             </div>
@@ -75,11 +81,11 @@
                     <h1 class="text-4xl font-black leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.35rem]">
                         Setiap Momen, Punya Cerita.
                     </h1>
-                    <p class="mt-6 text-base leading-7 text-blue-100/90 sm:text-lg">
+                    <p class="mt-6 text-base leading-7 text-emerald-100/90 sm:text-lg">
                         Mengabadikan setiap perjalanan, kegiatan, prestasi, dan kenangan dalam satu ruang dokumentasi sekolah.
                     </p>
                     <div class="mt-8 flex flex-wrap items-center gap-3">
-                        <a href="#kegiatan" class="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-slate-900 shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-blue-50">
+                        <a href="#kegiatan" class="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-slate-900 shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-emerald-50">
                             Jelajahi Galeri
                             <span aria-hidden="true">→</span>
                         </a>
@@ -102,7 +108,7 @@
 
                                 <div class="flex items-center justify-between">
                                     <div class="text-white">
-                                        <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-200">Album terbaru</p>
+                                        <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-200">Album terbaru</p>
                                         <p class="mt-2 text-lg font-bold sm:text-xl">{{ $album->title }}</p>
                                         <p class="mt-1 text-xs text-white/70">{{ $album->event->title }}</p>
                                         <p class="text-xs text-white/60">{{ $album->created_at?->format('d M Y') }}</p>
@@ -150,7 +156,7 @@
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="flex flex-wrap items-end justify-between gap-4">
                     <div>
-                        <p class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-blue-700">Arsip sekolah</p>
+                        <p class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-emerald-700">Arsip sekolah</p>
                         <h2 class="mt-2 text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">Kegiatan Terbaru</h2>
                         <p class="mt-2 text-sm text-slate-500">Dokumentasi kegiatan yang telah dipublikasikan.</p>
                     </div>
@@ -163,24 +169,24 @@
                             $coverAlbum = $event->albums->first(fn ($album) => $album->media->isNotEmpty());
                             $coverMedia = $coverAlbum?->media->first();
                         @endphp
-                        <article class="group flex min-w-0 flex-col overflow-hidden rounded-[1.6rem] border border-slate-200/80 bg-white shadow-sm shadow-slate-900/[0.03] transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-950/10">
-                            <a href="{{ route('public.gallery.event', $event) }}" class="relative block aspect-[16/10] overflow-hidden bg-gradient-to-br from-blue-100 via-indigo-100 to-slate-200">
+                        <article class="group flex min-w-0 flex-col overflow-hidden rounded-[1.6rem] border border-slate-200/80 bg-white shadow-sm shadow-slate-900/[0.03] transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-emerald-950/10">
+                            <a href="{{ route('public.gallery.event', $event) }}" class="relative block aspect-[16/10] overflow-hidden bg-gradient-to-br from-emerald-100 via-teal-100 to-slate-200">
                                 @if ($coverMedia)
                                     <img src="{{ route('public.gallery.media.file', [$event, $coverAlbum, $coverMedia, 'thumbnail']) }}"
                                          alt="{{ $coverMedia->caption ?: ($coverMedia->title ?: 'Dokumentasi '.$event->title) }}"
                                          loading="lazy"
                                          class="h-full w-full object-cover transition duration-700 group-hover:scale-105">
                                 @else
-                                    <div class="absolute inset-0 bg-[radial-gradient(circle_at_75%_25%,_rgba(59,130,246,.35),_transparent_32%),linear-gradient(135deg,#dbeafe,#e0e7ff,#f1f5f9)]"></div>
-                                    <span class="absolute bottom-3 left-5 text-7xl font-black tracking-tighter text-blue-900/10">GS</span>
+                                    <div class="absolute inset-0 bg-[radial-gradient(circle_at_75%_25%,_rgba(16,185,129,.25),_transparent_32%),linear-gradient(135deg,#d1fae5,#ccfbf1,#f1f5f9)]"></div>
+                                    <span class="absolute bottom-3 left-5 text-7xl font-black tracking-tighter text-emerald-900/10">GS</span>
                                 @endif
                                 <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/5 to-transparent"></div>
                                 <div class="absolute inset-x-4 top-4 flex items-center justify-between gap-2">
-                                    <span class="rounded-full border border-white/50 bg-white/90 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-blue-800 shadow-sm">Publik</span>
+                                    <span class="rounded-full border border-white/50 bg-white/90 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-800 shadow-sm">Publik</span>
                                     <span class="rounded-full bg-slate-950/45 px-3 py-1.5 text-[10px] font-semibold text-white backdrop-blur">{{ $event->status === 'open' ? 'Sedang dibuka' : 'Arsip kegiatan' }}</span>
                                 </div>
                                 <div class="absolute inset-x-5 bottom-5">
-                                    <p class="text-xs font-semibold text-blue-100">{{ $event->starts_at?->format('d M Y') ?? 'Dokumentasi sekolah' }}</p>
+                                    <p class="text-xs font-semibold text-emerald-100">{{ $event->starts_at?->format('d M Y') ?? 'Dokumentasi sekolah' }}</p>
                                     <h3 class="mt-1 line-clamp-2 text-xl font-extrabold leading-tight tracking-tight text-white">{{ $event->title }}</h3>
                                 </div>
                             </a>
@@ -193,7 +199,7 @@
                                     <span>{{ $event->albums->count() }} album</span>
                                     <span>{{ number_format($event->albums->sum('public_media_count'), 0, ',', '.') }} dokumentasi</span>
                                 </div>
-                                <a href="{{ route('public.gallery.event', $event) }}" class="mt-4 inline-flex items-center justify-between rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white transition hover:bg-blue-800">
+                                <a href="{{ route('public.gallery.event', $event) }}" class="mt-4 inline-flex items-center justify-between rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-800">
                                     Lihat kegiatan
                                     <span aria-hidden="true" class="text-lg leading-none transition group-hover:translate-x-1">→</span>
                                 </a>
@@ -201,7 +207,7 @@
                         </article>
                     @empty
                         <div class="col-span-full rounded-[1.6rem] border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
-                            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-2xl text-blue-700">◎</div>
+                            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-2xl text-emerald-700">◎</div>
                             <h3 class="mt-5 text-lg font-bold text-slate-900">Belum ada kegiatan publik</h3>
                             <p class="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-500">
                                 Kegiatan akan tampil di sini setelah diatur menjadi Publik dan memiliki foto atau video yang telah disetujui serta dipublikasikan.
@@ -215,7 +221,7 @@
         <!-- Tentang Galeri -->
         <section id="tentang" class="scroll-mt-28 border-y border-slate-200/90 bg-white py-14 sm:py-20">
             <div class="mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
-                <span class="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.18em] text-blue-700">
+                <span class="inline-flex items-center gap-2 rounded-full border border-emerald-100 bg-emerald-50 px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-700">
                     Tentang Galeri
                 </span>
                 <h2 class="mt-6 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">Setiap Momen, Punya Cerita.</h2>
