@@ -39,7 +39,7 @@ Rust tidak digunakan pada tahap awal. Pemrosesan gambar/video dikerjakan oleh li
 
 ## Status proyek
 
-**Tahap: pengembangan aplikasi dan local preview.** Build, migrasi, PostgreSQL dan web service persisten berhasil diverifikasi melalui GitHub Actions. HTTP smoke test menghasilkan status 200 di loopback dan IP LAN server (`10.22.22.17:8080`). Akses langsung dari browser laptop masih perlu diuji. Ini belum merupakan deployment produksi; domain, Cloudflare Tunnel, dan bucket R2 belum disiapkan.
+**Tahap: pengembangan aplikasi dan local preview.** Build, migrasi, PostgreSQL dan web service persisten berhasil diverifikasi lintas-job melalui GitHub Actions. Koneksi database dan HTTP status 200 pada loopback serta IP LAN server (`10.22.22.17:8080`) berhasil. Akses langsung dari browser laptop masih perlu diuji. Ini belum merupakan deployment produksi; domain, Cloudflare Tunnel, dan bucket R2 belum disiapkan.
 
 ## Dokumentasi
 
