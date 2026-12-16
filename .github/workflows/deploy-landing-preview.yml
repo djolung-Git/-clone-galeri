@@ -3,7 +3,7 @@ name: Deploy Galeri landing page to Debian preview
 on:
   push:
     branches:
-      - ops/deploy-landing-preview-v2
+      - ops/deploy-landing-preview-v3
 
 permissions:
   contents: read
@@ -21,7 +21,7 @@ jobs:
 
           APP="/home/ghrunner/apps/galeri-sekolah"
           BRANCH="feature/phase-2-identity-catalog"
-          EXPECTED_COMMIT="9aff428b0994dd0002fa0955aeb60648ca6756ec"
+          EXPECTED_COMMIT="dd37aaf9731c40f692617aa28e0b57dd921dbdae"
 
           test "$(id -un)" = "ghrunner"
           test -d "$APP/.git"
@@ -58,9 +58,14 @@ jobs:
 
           ACTUAL_COMMIT="$(git rev-parse HEAD)"
           test "$ACTUAL_COMMIT" = "$EXPECTED_COMMIT"
-          grep -Fq 'from-slate-950/50 via-slate-950/40 to-slate-950/60' resources/views/landing.blade.php
+          grep -Fq 'gallery-slide.is-active' resources/views/landing.blade.php
+          grep -Fq 'Setiap Momen,' resources/views/landing.blade.php
 
           export PATH="/home/ghrunner/.local/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
+          npm ci --no-audit --no-fund
+          npm run build
+          test -s public/build/manifest.json
+
           php artisan view:clear --no-interaction
 
           RUNTIME_DIR="/run/user/$(id -u)"
