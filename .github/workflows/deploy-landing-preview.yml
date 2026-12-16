@@ -1,0 +1,66 @@
+name: Deploy Galeri landing page to Debian preview
+
+on:
+  push:
+    branches:
+      - ops/deploy-landing-preview
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-preview:
+    name: Fast-forward landing page on Debian preview
+    runs-on: [self-hosted, Linux, X64]
+    timeout-minutes: 5
+    steps:
+      - name: Update the existing preview checkout safely
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+
+          APP="/home/ghrunner/apps/galeri-sekolah"
+          BRANCH="feature/phase-2-identity-catalog"
+          EXPECTED_COMMIT="9aff428b0994dd0002fa0955aeb60648ca6756ec"
+
+          test "$(id -un)" = "ghrunner"
+          test -d "$APP/.git"
+          cd "$APP"
+          test "$(git rev-parse --show-toplevel)" = "$APP"
+          test "$(git branch --show-current)" = "$BRANCH"
+
+          # Do not overwrite any local tracked edits or unexpected untracked files.
+          git diff --quiet
+          git diff --cached --quiet
+          UNTRACKED="$(git ls-files --others --exclude-standard | grep -v '^Caddyfile$' || true)"
+          if [ -n "$UNTRACKED" ]; then
+            echo "Refusing deployment because unexpected untracked files exist:"
+            printf '%s\n' "$UNTRACKED"
+            exit 1
+          fi
+
+          git fetch origin "$BRANCH"
+          git merge --ff-only "origin/$BRANCH"
+
+          ACTUAL_COMMIT="$(git rev-parse HEAD)"
+          test "$ACTUAL_COMMIT" = "$EXPECTED_COMMIT"
+          grep -Fq 'from-slate-950/50 via-slate-950/40 to-slate-950/60' resources/views/landing.blade.php
+
+          export PATH="/home/ghrunner/.local/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
+          php artisan view:clear --no-interaction
+
+          RUNTIME_DIR="/run/user/$(id -u)"
+          export XDG_RUNTIME_DIR="$RUNTIME_DIR"
+          export DBUS_SESSION_BUS_ADDRESS="unix:path=$RUNTIME_DIR/bus"
+          systemctl --user is-active --quiet galeri-local-postgresql.service
+          systemctl --user is-active --quiet galeri-local-web.service
+
+          HTTP_CODE="$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080)"
+          test "$HTTP_CODE" = "200"
+
+          echo "Deployed commit: $ACTUAL_COMMIT"
+          echo "Laravel view cache: cleared"
+          echo "PostgreSQL service: active"
+          echo "Web service: active"
+          echo "Preview HTTP status: $HTTP_CODE"
+          echo "Preview URL: http://10.22.22.17:8080"
