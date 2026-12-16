@@ -1,0 +1,1 @@
+Trigger the landing page deployment with Node.js and Vite asset build.
