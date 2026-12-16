@@ -1,0 +1,57 @@
+name: Debian self-hosted runner verification
+
+on:
+  push:
+    branches:
+      - ops/gh-runner-validation
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-runner:
+    name: Read-only server inspection
+    runs-on: [self-hosted, Linux, X64]
+    timeout-minutes: 5
+    steps:
+      - name: Verify runner identity and operating system
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "=== RUNNER IDENTITY ==="
+          id
+          test "$(id -un)" = "ghrunner"
+          echo "Runner is executing as the dedicated ghrunner user."
+
+          echo
+          echo "=== HOST AND OS ==="
+          hostname
+          . /etc/os-release
+          printf 'OS: %s %s\n' "$NAME" "$VERSION_ID"
+          uname -sr
+
+          echo
+          echo "=== AVAILABLE TOOLS ==="
+          for tool in git php composer node npm psql nginx ffmpeg vips; do
+            if command -v "$tool" >/dev/null 2>&1; then
+              printf '%-10s %s\n' "$tool" "$(command -v "$tool")"
+            else
+              printf '%-10s %s\n' "$tool" "NOT INSTALLED"
+            fi
+          done
+
+          echo
+          echo "=== TOOL VERSIONS ==="
+          if command -v php >/dev/null 2>&1; then php -v | head -n 1; fi
+          if command -v composer >/dev/null 2>&1; then composer --version; fi
+          if command -v psql >/dev/null 2>&1; then psql --version; fi
+          if command -v node >/dev/null 2>&1; then node --version; fi
+          if command -v npm >/dev/null 2>&1; then npm --version; fi
+          if command -v ffmpeg >/dev/null 2>&1; then ffmpeg -version | head -n 1; fi
+          if command -v vips >/dev/null 2>&1; then vips --version; fi
+
+          echo
+          echo "=== RESOURCE SUMMARY ==="
+          nproc
+          df -h "$GITHUB_WORKSPACE"
+          if command -v free >/dev/null 2>&1; then free -h; fi
