@@ -95,8 +95,13 @@ jobs:
           # Extract signed Debian packages into the runner user's home; no system packages are installed.
           cd /tmp
           rm -f postgresql-15_*.deb postgresql-client-15_*.deb libpq5_*.deb libllvm14_*.deb
-          apt-get download postgresql-15 postgresql-client-15 libpq5 libllvm14
-          for package in postgresql-15_*.deb postgresql-client-15_*.deb libpq5_*.deb libllvm14_*.deb; do
+          apt-get download postgresql-15 postgresql-client-15 libpq5 libllvm14 \
+            libldap-2.5-0 libicu72 libreadline8 liblz4-1 libzstd1 \
+            libsystemd0 libpam0g libkrb5-3 libgssapi-krb5-2 \
+            libxml2 libxslt1.1 libssl3 zlib1g libedit2 libselinux1 \
+            libgcrypt20 libgpg-error0 libpcre2-8-0 libcom-err2 \
+            libk5crypto3 libkrb5support0 libkeyutils1
+          for package in ./*.deb; do
             test -f "$package"
             dpkg-deb --extract "$package" "$PGROOT"
             rm -f "$package"
@@ -108,11 +113,13 @@ jobs:
           test -x "$PGBIN/psql"
 
           export LD_LIBRARY_PATH="$PGROOT/usr/lib/x86_64-linux-gnu:$PGROOT/usr/lib/postgresql/15/lib:${LD_LIBRARY_PATH:-}"
-          if ldd "$PGBIN/postgres" | grep -q 'not found'; then
-            echo "A PostgreSQL runtime library is missing:"
-            ldd "$PGBIN/postgres" | grep 'not found' || true
-            exit 1
-          fi
+          for executable in postgres initdb pg_ctl psql; do
+            if ldd "$PGBIN/$executable" | grep -q 'not found'; then
+              echo "A PostgreSQL runtime library is missing for $executable:"
+              ldd "$PGBIN/$executable" | grep 'not found' || true
+              exit 1
+            fi
+          done
 
           if [ ! -f "$PGDATA/PG_VERSION" ]; then
             if [ -d "$PGDATA" ] && [ -n "$(find "$PGDATA" -mindepth 1 -print -quit)" ]; then
@@ -248,9 +255,10 @@ jobs:
           chmod 0600 "$APP/Caddyfile" "$HOME/.config/systemd/user/galeri-local-postgresql.service" "$HOME/.config/systemd/user/galeri-local-web.service"
 
           # First verify the app with short-lived processes. The systemd user services are prepared separately.
-          "$PGBIN/pg_ctl" -D "$PGDATA" -w stop
-          "$PGBIN/pg_ctl" -D "$PGDATA" -l "$PGDATA/server.log" \
-            -o "-p 5432 -h 127.0.0.1 -k $HOME/.local/var/pgsocket" -w start
+          if ! "$PGBIN/pg_ctl" -D "$PGDATA" status >/dev/null 2>&1; then
+            "$PGBIN/pg_ctl" -D "$PGDATA" -l "$PGDATA/server.log" \
+              -o "-p 5432 -h 127.0.0.1 -k $HOME/.local/var/pgsocket" -w start
+          fi
 
           "$BIN/frankenphp" run --config "$APP/Caddyfile" > "$HOME/.local/var/galeri-web.log" 2>&1 &
           WEB_PID=$!
