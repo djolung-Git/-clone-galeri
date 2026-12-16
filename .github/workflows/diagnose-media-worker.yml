@@ -1,0 +1,71 @@
+name: Diagnose Galeri media queue
+
+on:
+  push:
+    branches:
+      - ops/diagnose-media-worker
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose-media:
+    runs-on: [self-hosted, Linux, X64]
+    timeout-minutes: 5
+    steps:
+      - name: Read media worker and queue state on Debian
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          APP="/home/ghrunner/apps/galeri-sekolah"
+          test "$(id -un)" = "ghrunner"
+          cd "$APP"
+          export PATH="/home/ghrunner/.local/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
+          RUNTIME_DIR="/run/user/$(id -u)"
+          export XDG_RUNTIME_DIR="$RUNTIME_DIR"
+          export DBUS_SESSION_BUS_ADDRESS="unix:path=$RUNTIME_DIR/bus"
+
+          echo "===== APP REVISION ====="
+          git branch --show-current
+          git log -1 --oneline
+
+          echo
+          echo "===== MEDIA WORKER SERVICE ====="
+          systemctl --user --no-pager --full status galeri-media-worker.service || true
+
+          echo
+          echo "===== MEDIA WORKER UNIT ====="
+          systemctl --user cat galeri-media-worker.service || true
+
+          echo
+          echo "===== QUEUE WORKER PROCESSES ====="
+          pgrep -af 'artisan queue:work.*media' || true
+
+          echo
+          echo "===== MEDIA AND QUEUE DATABASE STATE ====="
+          php artisan tinker --execute='
+          dump([
+              "database" => DB::connection()->getDatabaseName(),
+              "media_needing_attention" => DB::table("media")
+                  ->select("id", "media_type", "processing_status", "moderation_status", "publication_status", "processing_attempts", "processing_error_code")
+                  ->whereIn("processing_status", ["pending", "processing", "failed"])
+                  ->orderBy("id")
+                  ->get(),
+              "media_jobs" => DB::table("jobs")
+                  ->select("id", "queue", "attempts", "reserved_at", "available_at", "created_at")
+                  ->where("queue", "media")
+                  ->orderBy("id")
+                  ->get(),
+              "failed_jobs_count" => DB::table("failed_jobs")->count(),
+          ]);
+          '
+
+          echo
+          echo "===== MEDIA WORKER RECENT LOG ====="
+          journalctl --user -u galeri-media-worker.service -n 80 --no-pager || true
+
+          echo
+          echo "===== WEB AND DATABASE SERVICE STATE ====="
+          systemctl --user is-active galeri-local-postgresql.service || true
+          systemctl --user is-active galeri-local-web.service || true
+          curl --silent --output /dev/null --write-out 'Preview HTTP: %{http_code}\n' http://127.0.0.1:8080 || true
