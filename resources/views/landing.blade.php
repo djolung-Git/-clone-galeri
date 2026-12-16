@@ -93,7 +93,7 @@
                         Dokumentasi resmi sekolah
                     </span>
 
-                    <h1 class="mt-6 max-w-[12ch] text-[2.65rem] font-black leading-[1.02] tracking-[-0.045em] text-slate-950 sm:text-6xl lg:text-[4.15rem]">
+                    <h1 class="mt-6 text-[2.65rem] font-black leading-[1.02] tracking-[-0.045em] text-slate-950 sm:text-6xl lg:text-[4.15rem]">
                         <span class="block">Setiap Momen,</span>
                         <span class="mt-1 block text-blue-700">Punya Cerita.</span>
                     </h1>
