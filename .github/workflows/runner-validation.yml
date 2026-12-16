@@ -448,3 +448,46 @@ jobs:
 
           echo "App source: $APP"
           echo "LAN preview URL: http://10.22.22.17:8080"
+
+  verify-persistent-preview:
+    name: Verify preview persists after setup job
+    needs: prepare-preview
+    runs-on: [self-hosted, Linux, X64]
+    timeout-minutes: 5
+    steps:
+      - name: Verify user services, database connection, and LAN HTTP after job handoff
+        shell: bash
+        run: |
+          set -euo pipefail
+          CURRENT_USER="$(id -un)"
+          RUNTIME_DIR="/run/user/$(id -u)"
+          PGROOT="$HOME/.local/opt/galeri-postgres"
+          PGBIN="$PGROOT/usr/lib/postgresql/15/bin"
+
+          test "$CURRENT_USER" = "ghrunner"
+          test "$(loginctl show-user "$CURRENT_USER" -p Linger --value)" = "yes"
+          test -S "$RUNTIME_DIR/bus"
+          export XDG_RUNTIME_DIR="$RUNTIME_DIR"
+          export DBUS_SESSION_BUS_ADDRESS="unix:path=$RUNTIME_DIR/bus"
+
+          systemctl --user is-enabled --quiet galeri-local-postgresql.service
+          systemctl --user is-enabled --quiet galeri-local-web.service
+          systemctl --user is-active --quiet galeri-local-postgresql.service
+          systemctl --user is-active --quiet galeri-local-web.service
+          echo "PostgreSQL user service: active"
+          echo "Web user service: active"
+
+          export LD_LIBRARY_PATH="$PGROOT/usr/lib/x86_64-linux-gnu:$PGROOT/usr/lib/postgresql/15/lib:${LD_LIBRARY_PATH:-}"
+          APP_DB_PASSWORD="$(cat "$HOME/.local/var/galeri-app-password")"
+          export PGPASSWORD="$APP_DB_PASSWORD"
+          "$PGBIN/psql" -h 127.0.0.1 -p 5432 -U galeri_app -d galeri_sekolah_local \
+            -v ON_ERROR_STOP=1 -Atqc "SELECT current_database() || ' / ' || current_user"
+          unset PGPASSWORD APP_DB_PASSWORD
+
+          LOCAL_CODE="$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080)"
+          LAN_CODE="$(curl --silent --output /dev/null --write-out '%{http_code}' http://10.22.22.17:8080)"
+          echo "Post-job loopback HTTP: $LOCAL_CODE"
+          echo "Post-job LAN-interface HTTP: $LAN_CODE"
+          test "$LOCAL_CODE" = "200"
+          test "$LAN_CODE" = "200"
+          echo "Persistent preview survived the setup-job handoff."
