@@ -3,7 +3,7 @@ name: Deploy Galeri landing page to Debian preview
 on:
   push:
     branches:
-      - ops/deploy-landing-preview
+      - ops/deploy-landing-preview-v2
 
 permissions:
   contents: read
