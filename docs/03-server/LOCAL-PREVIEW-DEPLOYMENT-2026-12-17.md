@@ -9,11 +9,11 @@ Branch workflow runner: `ops/gh-runner-validation`
 
 **Status: preview persisten aktif.**
 
-**Build, migrasi, layanan persisten, dan HTTP smoke test pada alamat LAN server berhasil.** Run #13 mendeteksi `Linger=yes`, menjalankan PostgreSQL dan web sebagai user service systemd, lalu menerima HTTP 200 dari loopback dan IP LAN server.
+**Build, migrasi, layanan persisten, dan verifikasi lintas-job berhasil.** Run #13 mendeteksi `Linger=yes` serta memulai PostgreSQL dan web sebagai user service systemd. Job kedua pada run #14 membuktikan kedua layanan tetap aktif setelah job setup berakhir, dapat terhubung ke database, dan menerima HTTP 200 melalui loopback serta IP LAN server.
 
-GitHub Actions run #13 (`49867436600`) selesai dengan kesimpulan `success`. Kedua unit `galeri-local-postgresql.service` dan `galeri-local-web.service` tercatat `active (running)` dan `enabled`. Permintaan ke `http://127.0.0.1:8080` serta `http://10.22.22.17:8080` dari host runner masing-masing menghasilkan status **200**.
+GitHub Actions run #13 (`49867436600`) dan run #14 (`49867836900`) selesai dengan kesimpulan `success`. Kedua unit `galeri-local-postgresql.service` dan `galeri-local-web.service` tercatat `active (running)` dan `enabled`. Run #14 memeriksa layanan pada job kedua setelah job setup pertama selesai; koneksi database menghasilkan `galeri_sekolah_local / galeri_app`, sedangkan permintaan ke `http://127.0.0.1:8080` dan `http://10.22.22.17:8080` masing-masing menghasilkan status **200**.
 
-Tes IP LAN tersebut membuktikan server merespons melalui antarmuka LAN-nya sendiri. **Pembukaan URL dari browser laptop/perangkat lain masih perlu dikonfirmasi langsung**, karena jalur jaringan dari perangkat klien belum dites.
+Tes IP LAN tersebut membuktikan server merespons melalui antarmuka LAN-nya sendiri, dan run #14 membuktikan respons itu tetap tersedia setelah job setup selesai. **Pembukaan URL dari browser laptop/perangkat lain masih perlu dikonfirmasi langsung**, karena jalur jaringan dari perangkat klien belum dites.
 
 ## Lingkungan yang disiapkan
 
@@ -50,6 +50,7 @@ File konfigurasi `.env`, kata sandi database, serta Application Key dibuat pada 
 8. Caddyfile/FrankenPHP disiapkan untuk menyajikan direktori `public` pada port 8080.
 9. Unit user systemd untuk PostgreSQL dan web dibuat di `~/.config/systemd/user/` agar dapat dijalankan sebagai user `ghrunner`.
 10. Workflow menggunakan checksum untuk memverifikasi binary FrankenPHP dan menggunakan ulang runtime/cache yang sudah tersedia agar tidak mengunduh ulang file besar pada setiap percobaan.
+11. Job verifikasi terpisah mengecek bahwa unit systemd masih aktif setelah job setup selesai, memvalidasi koneksi PostgreSQL dengan role aplikasi, dan menguji HTTP melalui loopback serta alamat LAN server.
 
 ## Masalah yang ditemukan dan perbaikannya
 
@@ -61,30 +62,26 @@ File konfigurasi `.env`, kata sandi database, serta Application Key dibuat pada 
 | PostgreSQL sementara berpotensi bentrok dengan service persisten | Workflow menyiapkan handoff dari proses `pg_ctl` ke unit systemd user |
 | Tidak ada systemd user bus pada run #12 | Run #13 mendeteksi `Linger=yes`; systemd user bus tersedia dan kedua layanan berhasil diaktifkan |
 
-## Bukti verifikasi dari run #12 dan #13
+## Bukti verifikasi dari run #12, #13, dan #14
 
-- Semua step job #13 berstatus `completed` dengan kesimpulan `success`.
+- Semua job run #13 dan #14 berstatus `completed` dengan kesimpulan `success`.
 - Composer install, `npm ci`, dan `npm run build` selesai.
 - PostgreSQL lokal dapat digunakan; query ke tabel `events`, `albums`, dan `media` dijalankan sebagai role runtime.
-- `php artisan route:list --except-vendor` berhasil. Pada pemeriksaan ulang run #13, Laravel melaporkan `Nothing to migrate`, artinya tidak ada migration baru yang tertinggal.
-- Run #12: HTTP 200 pada loopback, tetapi systemd user bus tidak tersedia sehingga layanan belum persisten.
-- Run #13: status linger untuk `ghrunner` adalah `yes`; PostgreSQL dan FrankenPHP sama-sama `active (running)` dan `enabled`.
-- Run #13: HTTP status **200** pada `127.0.0.1:8080` dan **200** pada `10.22.22.17:8080`.
-- Run #13 mencetak `Persistent local preview is active.`
+- `php artisan route:list --except-vendor` berhasil. Pada pemeriksaan ulang, Laravel melaporkan `Nothing to migrate`, artinya tidak ada migration baru yang tertinggal.
+- Run #12: HTTP 200 pada loopback, tetapi systemd user bus belum tersedia.
+- Run #13: status linger untuk `ghrunner` adalah `yes`; PostgreSQL dan FrankenPHP tercatat `active (running)` dan `enabled`. HTTP status 200 pada loopback dan IP LAN server.
+- Run #14, job kedua yang berjalan setelah job setup: kedua systemd services tetap `active`; query database menghasilkan `galeri_sekolah_local / galeri_app`; HTTP status **200** pada loopback dan **200** pada IP LAN server.
+- Run #14 mencetak `Persistent preview survived the setup-job handoff.`
 
 Riwayat run:
-- [Run #13 — persistent services and LAN-interface smoke test](https://github.com/djolung-Git/-clone-galeri/actions/runs/49867436600)
+- [Run #14 — verify services persist after setup job](https://github.com/djolung-Git/-clone-galeri/actions/runs/49867836900)
+- [Run #13 — start persistent services and LAN-interface smoke test](https://github.com/djolung-Git/-clone-galeri/actions/runs/49867436600)
 - [Run #12 — initial HTTP smoke test](https://github.com/djolung-Git/-clone-galeri/actions/runs/49864224114)
 - [Workflow runner](https://github.com/djolung-Git/-clone-galeri/blob/ops/gh-runner-validation/.github/workflows/runner-validation.yml)
 
-## Akses dan verifikasi lanjutan
+## Akses dari laptop
 
-Preview saat ini berjalan sebagai user service systemd milik `ghrunner`. Status awal bisa diperiksa melalui sesi user runner:
-
-```bash
-systemctl --user status galeri-local-postgresql.service
-systemctl --user status galeri-local-web.service
-```
+Preview saat ini berjalan sebagai user service systemd milik `ghrunner`, dan ketahanan layanan setelah job setup selesai telah lulus verifikasi run #14.
 
 Buka dari browser laptop yang berada pada LAN yang sama:
 
@@ -92,7 +89,7 @@ Buka dari browser laptop yang berada pada LAN yang sama:
 http://10.22.22.17:8080
 ```
 
-Jika browser laptop tidak dapat membuka halaman, periksa firewall host (izin inbound TCP 8080), VLAN/subnet, dan kebijakan jaringan. Jangan mengekspos port preview ini ke internet.
+Pemeriksaan dari server sudah menghasilkan HTTP 200 pada alamat tersebut. Langkah yang tersisa adalah memastikan browser laptop dapat menjangkaunya. Jika belum dapat dibuka, periksa firewall host (izin inbound TCP 8080), VLAN/subnet, dan kebijakan jaringan. Jangan mengekspos port preview ini ke internet.
 
 ## Batasan dan hal yang belum dikerjakan
 
