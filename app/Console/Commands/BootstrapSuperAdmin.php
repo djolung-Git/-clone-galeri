@@ -23,8 +23,23 @@ class BootstrapSuperAdmin extends Command
     {
         $localPreview = (bool) $this->option('local-preview');
 
-        if (function_exists('posix_geteuid') && posix_geteuid() !== 0) {
-            $this->error('Command harus dijalankan melalui runner root.');
+        if ($localPreview) {
+            $operator = function_exists('posix_geteuid')
+                ? posix_getpwuid(posix_geteuid())
+                : false;
+
+            if (
+                ! is_array($operator)
+                || ($operator['name'] ?? null) !== 'ghrunner'
+            ) {
+                $this->error(
+                    'Mode local preview harus dijalankan sebagai user Linux ghrunner.'
+                );
+
+                return self::FAILURE;
+            }
+        } elseif (function_exists('posix_geteuid') && posix_geteuid() !== 0) {
+            $this->error('Mode produksi harus dijalankan melalui runner root.');
             return self::FAILURE;
         }
 
