@@ -11,6 +11,18 @@
         .carousel-transition { transition: transform 0.5s ease-in-out; }
         .carousel-active { transform: scale(1.05); }
         .prefers-reduced-motion .carousel-transition, .prefers-reduced-motion .carousel-active { transition: none; }
+
+        /* Mobile: kartu jadi scroll horizontal snap. Desktop: tetap overlay absolute. */
+        @media (max-width: 639px) {
+            #album-carousel { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 0.75rem; }
+            #album-carousel > article { position: relative; flex: 0 0 85%; scroll-snap-align: start; }
+            #hero-bg { position: absolute; }
+        }
+        @media (min-width: 640px) and (max-width: 1023px) {
+            #album-carousel { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 0.75rem; }
+            #album-carousel > article { position: relative; flex: 0 0 75%; scroll-snap-align: center; }
+            #hero-bg { position: absolute; }
+        }
     </style>
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
@@ -77,9 +89,9 @@
                 </div>
 
                 <div class="relative min-h-[280px] sm:min-h-[360px] lg:min-h-[480px]">
-                    <div id="album-carousel" class="relative h-full">
+                    <div id="album-carousel" class="relative h-full lg:overflow-hidden">
                         @forelse ($featuredAlbums as $index => $album)
-                            <article class="carousel-transition absolute inset-0 flex flex-col justify-end rounded-[2rem] bg-slate-900/70 p-5 shadow-2xl backdrop-blur-sm transition-all duration-500 sm:p-8 {{ $index === 0 ? 'carousel-active' : '' }}" data-index="{{ $index }}">
+                            <article class="carousel-transition sm:absolute sm:inset-0 flex flex-col justify-end rounded-[2rem] bg-slate-900/70 p-5 shadow-2xl backdrop-blur-sm transition-all duration-500 sm:p-8 {{ $index === 0 ? 'carousel-active' : '' }}" data-index="{{ $index }}">
                                 <div class="absolute inset-0 -z-10">
                                     <img src="{{ route('public.gallery.media.file', [$album->event, $album, $album->media->first(), 'thumbnail']) }}"
                                          alt="{{ $album->media->first()->caption ?: ($album->media->first()->title ?: 'Dokumentasi kegiatan sekolah') }}"
