@@ -1,0 +1,1 @@
+Trigger compiled Blade diagnostic deployment for landing page.
