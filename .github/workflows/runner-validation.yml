@@ -132,35 +132,39 @@ jobs:
             printf '%s\n' "$ADMIN_PASSWORD" > "$HOME/.local/var/galeri-pg-admin-password"
             chmod 0600 "$HOME/.local/var/galeri-pg-admin-password"
             "$PGBIN/initdb" -D "$PGDATA" -U galeri_local_admin \
-              --auth-local=trust --auth-host=scram-sha-256 \
+              --auth-local=scram-sha-256 --auth-host=scram-sha-256 \
               --pwfile="$HOME/.local/var/galeri-pg-admin-password" \
               --encoding=UTF8 --no-locale \
-              --share-path="$PGROOT/usr/share/postgresql/15"
+              -L "$PGROOT/usr/share/postgresql/15"
           fi
 
-          cat >> "$PGDATA/postgresql.conf" <<EOF
-          listen_addresses = '127.0.0.1'
-          port = 5432
-          unix_socket_directories = '$HOME/.local/var/pgsocket'
-          password_encryption = 'scram-sha-256'
-          EOF
-
           cat > "$PGDATA/pg_hba.conf" <<'EOF'
-          local all all trust
+          local all all scram-sha-256
           host all all 127.0.0.1/32 scram-sha-256
           EOF
           chmod 0600 "$PGDATA/pg_hba.conf"
 
           "$PGBIN/pg_ctl" -D "$PGDATA" -l "$PGDATA/server.log" \
-            -o "-p 5432 -h 127.0.0.1 -k $HOME/.local/var/pgsocket" -w start
+            -o "-p 5432 -h 127.0.0.1 -k $HOME/.local/var/pgsocket -c password_encryption=scram-sha-256" -w start
 
           ADMIN_PASSWORD="$(cat "$HOME/.local/var/galeri-pg-admin-password")"
           APP_DB_PASSWORD="$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')"
           export PGPASSWORD="$ADMIN_PASSWORD"
-          "$PGBIN/psql" -h 127.0.0.1 -p 5432 -U galeri_local_admin -d postgres \
-            -v ON_ERROR_STOP=1 \
-            -c "CREATE ROLE galeri_app LOGIN PASSWORD '$APP_DB_PASSWORD';" \
-            -c "CREATE DATABASE galeri_sekolah_local OWNER galeri_app;"
+
+          ROLE_EXISTS="$("$PGBIN/psql" -h 127.0.0.1 -p 5432 -U galeri_local_admin -d postgres -Atqc "SELECT 1 FROM pg_roles WHERE rolname = 'galeri_app'")"
+          if [ "$ROLE_EXISTS" = "1" ]; then
+            "$PGBIN/psql" -h 127.0.0.1 -p 5432 -U galeri_local_admin -d postgres -v ON_ERROR_STOP=1 \
+              -c "ALTER ROLE galeri_app WITH LOGIN PASSWORD '$APP_DB_PASSWORD';"
+          else
+            "$PGBIN/psql" -h 127.0.0.1 -p 5432 -U galeri_local_admin -d postgres -v ON_ERROR_STOP=1 \
+              -c "CREATE ROLE galeri_app LOGIN PASSWORD '$APP_DB_PASSWORD';"
+          fi
+
+          DB_EXISTS="$("$PGBIN/psql" -h 127.0.0.1 -p 5432 -U galeri_local_admin -d postgres -Atqc "SELECT 1 FROM pg_database WHERE datname = 'galeri_sekolah_local'")"
+          if [ "$DB_EXISTS" != "1" ]; then
+            "$PGBIN/createdb" -h 127.0.0.1 -p 5432 -U galeri_local_admin -O galeri_app galeri_sekolah_local
+          fi
+
           unset PGPASSWORD ADMIN_PASSWORD
 
           cat > "$APP/.env" <<EOF
@@ -291,5 +295,6 @@ jobs:
             systemctl --user --no-pager --full status galeri-local-postgresql.service galeri-local-web.service
           else
             echo "Persistent user services are prepared but not started."
-            echo "A root administrator must run: loginctl enable-linger ghrunner"
+            echo "ROOT ACTION REQUIRED: loginctl enable-linger ghrunner"
+            echo "Then rerun this workflow to start the persistent local preview."
           fi
