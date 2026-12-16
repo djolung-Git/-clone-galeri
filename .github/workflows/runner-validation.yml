@@ -34,7 +34,7 @@ jobs:
             curl --fail --location --retry 4 --retry-delay 2 --max-time 300 \
               "https://github.com/php/frankenphp/releases/download/v1.14.1/frankenphp-linux-x86_64" \
               -o "$BIN/frankenphp"
-            echo "4848e2d82a9b48123b89bd68150abcd944ccf75  $BIN/frankenphp" | sha256sum --check
+            echo "4848e2d82a9b48123b89bd68150abcd944591826106c2d0ba2c3aecb4bacfc75  $BIN/frankenphp" | sha256sum --check
             chmod 0755 "$BIN/frankenphp"
           else
             echo "Reusing checksum-verified FrankenPHP runtime."
