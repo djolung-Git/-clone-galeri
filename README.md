@@ -39,7 +39,7 @@ Rust tidak digunakan pada tahap awal. Pemrosesan gambar/video dikerjakan oleh li
 
 ## Status proyek
 
-**Tahap: dokumentasi fondasi / blueprint.** Server masih dalam proses instalasi. Belum ada deployment, bucket R2, kredensial, atau aplikasi produksi yang dibuat.
+**Tahap: pengembangan aplikasi dan local preview.** Source aplikasi sudah berhasil dipasang pada self-hosted runner, dependensi dan aset frontend berhasil dibangun, migrasi serta route Laravel telah diperiksa, dan HTTP smoke test lokal menghasilkan status 200. Layanan persisten dan akses dari perangkat LAN masih dalam proses verifikasi. Ini belum merupakan deployment produksi; domain, Cloudflare Tunnel, dan bucket R2 belum disiapkan.
 
 ## Dokumentasi
 
@@ -49,6 +49,7 @@ Rust tidak digunakan pada tahap awal. Pemrosesan gambar/video dikerjakan oleh li
 - [Roadmap](docs/00-governance/ROADMAP.md)
 - [Debian 13 Server Baseline](docs/03-server/DEBIAN-13-BASELINE.md)
 - [Server Installation Plan](docs/03-server/INSTALLATION-PLAN.md)
+- [Local Preview Deployment Report (2026-12-17)](docs/03-server/LOCAL-PREVIEW-DEPLOYMENT-2026-12-17.md)
 - [Production Readiness Checklist](docs/03-server/PRODUCTION-READINESS-CHECKLIST.md)
 - [Read-only Server Preflight Script](scripts/server-preflight.sh)
 - [Debian 13 Runtime Installer](scripts/install-runtime-packages.sh)
