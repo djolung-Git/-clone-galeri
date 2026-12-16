@@ -7,7 +7,7 @@ Branch workflow runner: `ops/gh-runner-validation`
 
 ## Ringkasan status
 
-<badge>Preview persisten aktif</badge>
+**Status: preview persisten aktif.**
 
 **Build, migrasi, layanan persisten, dan HTTP smoke test pada alamat LAN server berhasil.** Run #13 mendeteksi `Linger=yes`, menjalankan PostgreSQL dan web sebagai user service systemd, lalu menerima HTTP 200 dari loopback dan IP LAN server.
 
