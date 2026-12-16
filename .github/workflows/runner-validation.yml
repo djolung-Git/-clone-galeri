@@ -1,4 +1,4 @@
-name: Debian self-hosted runner verification
+name: Install Galeri Sekolah source on Debian runner
 
 on:
   push:
@@ -9,30 +9,73 @@ permissions:
   contents: read
 
 jobs:
-  inspect-runner:
-    name: Read-only server inspection
+  install-source-and-preflight:
+    name: Install source and inspect local runtime options
     runs-on: [self-hosted, Linux, X64]
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
-      - name: Verify runner identity and operating system
+      - name: Checkout Phase 2 application source
+        uses: actions/checkout@v4
+        with:
+          ref: feature/phase-2-identity-catalog
+          path: app-source
+          persist-credentials: false
+
+      - name: Install a separate working copy for local setup
         shell: bash
         run: |
           set -euo pipefail
-          echo "=== RUNNER IDENTITY ==="
-          id
           test "$(id -un)" = "ghrunner"
-          echo "Runner is executing as the dedicated ghrunner user."
+
+          SOURCE="$GITHUB_WORKSPACE/app-source"
+          TARGET="/home/ghrunner/apps/galeri-sekolah"
+
+          test -f "$SOURCE/artisan"
+          test -f "$SOURCE/composer.json"
+          test -f "$SOURCE/composer.lock"
+
+          mkdir -p /home/ghrunner/apps
+          if [ -e "$TARGET" ]; then
+            echo "STOP: $TARGET already exists. Refusing to overwrite it."
+            exit 1
+          fi
+
+          cp -a "$SOURCE" "$TARGET"
+          cd "$TARGET"
+
+          echo "=== INSTALLED SOURCE ==="
+          printf 'Path: %s\n' "$TARGET"
+          printf 'Branch: '
+          git branch --show-current
+          printf 'Commit: '
+          git rev-parse HEAD
+          printf 'Laravel entrypoint: '
+          test -f artisan && echo present
+          printf 'Composer lock: '
+          test -f composer.lock && echo present
+          printf 'Tracked .env file: '
+          if git ls-files --error-unmatch .env >/dev/null 2>&1; then
+            echo "UNEXPECTED - tracked"
+            exit 1
+          else
+            echo "not tracked"
+          fi
+
+      - name: Check whether non-root local serving is possible
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "=== USER AND PRIVILEGES ==="
+          id
+          if command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
+            echo "Non-interactive sudo: available"
+          else
+            echo "Non-interactive sudo: unavailable"
+          fi
 
           echo
-          echo "=== HOST AND OS ==="
-          hostname
-          . /etc/os-release
-          printf 'OS: %s %s\n' "$NAME" "$VERSION_ID"
-          uname -sr
-
-          echo
-          echo "=== AVAILABLE TOOLS ==="
-          for tool in git php composer node npm psql nginx ffmpeg vips; do
+          echo "=== RUNTIME TOOLS ==="
+          for tool in php composer node npm psql nginx ffmpeg vips docker podman curl ss ip; do
             if command -v "$tool" >/dev/null 2>&1; then
               printf '%-10s %s\n' "$tool" "$(command -v "$tool")"
             else
@@ -41,17 +84,24 @@ jobs:
           done
 
           echo
-          echo "=== TOOL VERSIONS ==="
-          if command -v php >/dev/null 2>&1; then php -v | head -n 1; fi
-          if command -v composer >/dev/null 2>&1; then composer --version; fi
-          if command -v psql >/dev/null 2>&1; then psql --version; fi
-          if command -v node >/dev/null 2>&1; then node --version; fi
-          if command -v npm >/dev/null 2>&1; then npm --version; fi
-          if command -v ffmpeg >/dev/null 2>&1; then ffmpeg -version | head -n 1; fi
-          if command -v vips >/dev/null 2>&1; then vips --version; fi
+          echo "=== USER SERVICE MANAGER ==="
+          if command -v loginctl >/dev/null 2>&1; then
+            loginctl show-user ghrunner -p Linger --no-pager 2>/dev/null || true
+          fi
+          if command -v systemctl >/dev/null 2>&1; then
+            systemctl --user is-system-running 2>&1 || true
+          fi
 
           echo
-          echo "=== RESOURCE SUMMARY ==="
-          nproc
-          df -h "$GITHUB_WORKSPACE"
-          if command -v free >/dev/null 2>&1; then free -h; fi
+          echo "=== NETWORK ADDRESSES ==="
+          if command -v hostname >/dev/null 2>&1; then hostname -I || true; fi
+          if command -v ss >/dev/null 2>&1; then ss -ltn; fi
+
+          echo
+          echo "=== DISK AND MEMORY ==="
+          df -h /home/ghrunner
+          free -h || true
+
+          echo
+          echo "=== LOCAL APP DIRECTORY ==="
+          du -sh /home/ghrunner/apps/galeri-sekolah
