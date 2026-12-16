@@ -3,7 +3,7 @@ name: Deploy Galeri landing page to Debian preview
 on:
   push:
     branches:
-      - ops/deploy-landing-preview-v7
+      - ops/deploy-landing-preview-v8
 
 permissions:
   contents: read
@@ -26,7 +26,7 @@ jobs:
 
           APP="/home/ghrunner/apps/galeri-sekolah"
           BRANCH="feature/phase-2-identity-catalog"
-          EXPECTED_COMMIT="dd37aaf9731c40f692617aa28e0b57dd921dbdae"
+          EXPECTED_COMMIT="94941ce80a63fb5f48fe4b9a78b03aba3c1bbef9"
 
           test "$(id -un)" = "ghrunner"
           test -d "$APP/.git"
