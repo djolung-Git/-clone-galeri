@@ -1,0 +1,1 @@
+Trigger landing page deployment with detailed smoke-test diagnostics.
