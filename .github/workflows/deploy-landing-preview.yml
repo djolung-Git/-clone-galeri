@@ -3,7 +3,7 @@ name: Deploy Galeri landing page to Debian preview
 on:
   push:
     branches:
-      - ops/deploy-landing-preview-v6
+      - ops/deploy-landing-preview-v7
 
 permissions:
   contents: read
@@ -95,10 +95,13 @@ jobs:
             echo "=== RESPONSE ERROR MARKERS ==="
             grep -Eo 'Whoops|Internal Server Error|Server Error|SQLSTATE|Exception|ParseError|Route \[[^]]+\] not defined' "$RESPONSE_FILE" | sort -u || true
             echo "=== RECENT COMPILED BLADE VIEW ==="
-            LATEST_VIEW="$(find "$APP/storage/framework/views" -maxdepth 1 -type f -name '*.php' -printf '%T@ %p\\n' | sort -nr | head -n 1 | cut -d' ' -f2-)"
-            if [ -n "$LATEST_VIEW" ] && [ -f "$LATEST_VIEW" ]; then
-              echo "Compiled view: $LATEST_VIEW"
-              nl -ba "$LATEST_VIEW" | sed -n '125,145p'
+            COMPILED_VIEW="$APP/storage/framework/views/fd8b4c174aa1f43c81bc9e849540c792.php"
+            if [ -f "$COMPILED_VIEW" ]; then
+              echo "Compiled view: $COMPILED_VIEW"
+              nl -ba "$COMPILED_VIEW" | sed -n '125,145p'
+            else
+              echo "Compiled view file not found."
+              ls -la "$APP/storage/framework/views" | tail -n 20
             fi
             echo "=== LARAVEL LOG TAIL ==="
             tail -n 100 "$APP/storage/logs/laravel.log" 2>/dev/null || true
