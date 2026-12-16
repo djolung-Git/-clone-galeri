@@ -39,7 +39,7 @@ Rust tidak digunakan pada tahap awal. Pemrosesan gambar/video dikerjakan oleh li
 
 ## Status proyek
 
-**Tahap: pengembangan aplikasi dan local preview.** Source aplikasi sudah berhasil dipasang pada self-hosted runner, dependensi dan aset frontend berhasil dibangun, migrasi serta route Laravel telah diperiksa, dan HTTP smoke test lokal menghasilkan status 200. Layanan persisten dan akses dari perangkat LAN masih dalam proses verifikasi. Ini belum merupakan deployment produksi; domain, Cloudflare Tunnel, dan bucket R2 belum disiapkan.
+**Tahap: pengembangan aplikasi dan local preview.** Build, migrasi, PostgreSQL dan web service persisten berhasil diverifikasi melalui GitHub Actions. HTTP smoke test menghasilkan status 200 di loopback dan IP LAN server (`10.22.22.17:8080`). Akses langsung dari browser laptop masih perlu diuji. Ini belum merupakan deployment produksi; domain, Cloudflare Tunnel, dan bucket R2 belum disiapkan.
 
 ## Dokumentasi
 
