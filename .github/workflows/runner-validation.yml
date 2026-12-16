@@ -30,20 +30,28 @@ jobs:
           mkdir -p "$BIN" "$HOME/.local/var"
 
           # Pinned official FrankenPHP release. Its static binary avoids system package installation.
-          curl --fail --location --retry 4 --retry-delay 2 \
-            "https://github.com/php/frankenphp/releases/download/v1.14.1/frankenphp-linux-x86_64" \
-            -o "$BIN/frankenphp"
-          echo "4848e2d82a9b48123b89bd68150abcd944591826106c2d0ba2c3aecb4bacfc75  $BIN/frankenphp" | sha256sum --check
-          chmod 0755 "$BIN/frankenphp"
+          if [ ! -x "$BIN/frankenphp" ] || ! echo "4848e2d82a9b48123b89bd68150abcd944591826106c2d0ba2c3aecb4bacfc75  $BIN/frankenphp" | sha256sum --check --status; then
+            curl --fail --location --retry 4 --retry-delay 2 --max-time 300 \
+              "https://github.com/php/frankenphp/releases/download/v1.14.1/frankenphp-linux-x86_64" \
+              -o "$BIN/frankenphp"
+            echo "4848e2d82a9b48123b89bd68150abcd944ccf75  $BIN/frankenphp" | sha256sum --check
+            chmod 0755 "$BIN/frankenphp"
+          else
+            echo "Reusing checksum-verified FrankenPHP runtime."
+          fi
 
           echo "=== STANDALONE PHP ==="
           "$BIN/frankenphp" php-cli --version
           "$BIN/frankenphp" php-cli -m | tee "$HOME/.local/var/galeri-php-modules.txt"
           grep -Fxq pdo_pgsql "$HOME/.local/var/galeri-php-modules.txt"
 
-          curl --fail --location --retry 4 --retry-delay 2 \
-            "https://getcomposer.org/download/latest-stable/composer.phar" \
-            -o "$BIN/composer.phar"
+          if [ ! -s "$BIN/composer.phar" ]; then
+            curl --fail --location --retry 4 --retry-delay 2 --max-time 180 \
+              "https://getcomposer.org/download/latest-stable/composer.phar" \
+              -o "$BIN/composer.phar"
+          else
+            echo "Reusing existing Composer PHAR."
+          fi
 
           cat > "$BIN/php" <<'SH'
           #!/bin/sh
@@ -108,20 +116,24 @@ jobs:
           PGBIN="$PGROOT/usr/lib/postgresql/15/bin"
           mkdir -p "$PGROOT" "$HOME/.local/var" "$HOME/.local/var/pgsocket"
 
-          # Extract signed Debian packages into the runner user's home; no system packages are installed.
-          cd /tmp
-          rm -f postgresql-15_*.deb postgresql-client-15_*.deb libpq5_*.deb libllvm14_*.deb
-          apt-get download postgresql-15 postgresql-client-15 libpq5 libllvm14 \
-            libldap-2.5-0 libicu72 libreadline8 liblz4-1 libzstd1 \
-            libsystemd0 libpam0g libkrb5-3 libgssapi-krb5-2 \
-            libxml2 libxslt1.1 libssl3 zlib1g libedit2 libselinux1 \
-            libgcrypt20 libgpg-error0 libpcre2-8-0 libcom-err2 \
-            libk5crypto3 libkrb5support0 libkeyutils1
-          for package in ./*.deb; do
-            test -f "$package"
-            dpkg-deb --extract "$package" "$PGROOT"
-            rm -f "$package"
-          done
+          # Extract signed Debian packages into the runner user's home only once.
+          if [ ! -x "$PGBIN/initdb" ] || [ ! -x "$PGBIN/postgres" ] || [ ! -x "$PGBIN/psql" ]; then
+            cd /tmp
+            rm -f ./*.deb
+            apt-get download postgresql-15 postgresql-client-15 libpq5 libllvm14 \
+              libldap-2.5-0 libicu72 libreadline8 liblz4-1 libzstd1 \
+              libsystemd0 libpam0g libkrb5-3 libgssapi-krb5-2 \
+              libxml2 libxslt1.1 libssl3 zlib1g libedit2 libselinux1 \
+              libgcrypt20 libgpg-error0 libpcre2-8-0 libcom-err2 \
+              libk5crypto3 libkrb5support0 libkeyutils1
+            for package in ./*.deb; do
+              test -f "$package"
+              dpkg-deb --extract "$package" "$PGROOT"
+              rm -f "$package"
+            done
+          else
+            echo "Reusing extracted PostgreSQL 15 runtime."
+          fi
 
           test -x "$PGBIN/initdb"
           test -x "$PGBIN/postgres"
@@ -153,6 +165,15 @@ jobs:
               --encoding=UTF8 --no-locale \
               -L "$PGROOT/usr/share/postgresql/15"
           fi
+
+          # Keep postgres bound to loopback and put its Unix socket in ghrunner's writable home.
+          sed -i -E '/^[#[:space:]]*(listen_addresses|port|unix_socket_directories|password_encryption)[[:space:]]*=/d' "$PGDATA/postgresql.conf"
+          cat >> "$PGDATA/postgresql.conf" <<EOF
+          listen_addresses = '127.0.0.1'
+          port = 5432
+          unix_socket_directories = '$HOME/.local/var/pgsocket'
+          password_encryption = 'scram-sha-256'
+          EOF
 
           cat > "$PGDATA/pg_hba.conf" <<'EOF'
           local all all scram-sha-256
