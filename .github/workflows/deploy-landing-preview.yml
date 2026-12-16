@@ -3,7 +3,7 @@ name: Deploy Galeri landing page to Debian preview
 on:
   push:
     branches:
-      - ops/deploy-landing-preview-v4
+      - ops/deploy-landing-preview-v5
 
 permissions:
   contents: read
@@ -76,15 +76,36 @@ jobs:
           RUNTIME_DIR="/run/user/$(id -u)"
           export XDG_RUNTIME_DIR="$RUNTIME_DIR"
           export DBUS_SESSION_BUS_ADDRESS="unix:path=$RUNTIME_DIR/bus"
-          systemctl --user is-active --quiet galeri-local-postgresql.service
-          systemctl --user is-active --quiet galeri-local-web.service
+          if [ ! -S "$RUNTIME_DIR/bus" ]; then
+            echo "systemd user bus is unavailable at $RUNTIME_DIR/bus"
+            exit 1
+          fi
 
-          HTTP_CODE="$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080)"
-          test "$HTTP_CODE" = "200"
+          echo "=== USER SERVICES ==="
+          systemctl --user --no-pager --full status galeri-local-postgresql.service galeri-local-web.service || {
+            journalctl --user -u galeri-local-postgresql.service -u galeri-local-web.service -n 60 --no-pager || true
+            exit 1
+          }
+
+          RESPONSE_FILE="/tmp/galeri-preview-deploy-response.html"
+          HTTP_CODE="$(curl --silent --show-error --output "$RESPONSE_FILE" --write-out '%{http_code}' http://127.0.0.1:8080 || true)"
+          echo "Preview HTTP status: ${HTTP_CODE:-no response}"
+
+          if [ "$HTTP_CODE" != "200" ]; then
+            echo "=== RESPONSE ERROR MARKERS ==="
+            grep -Eo 'Whoops|Internal Server Error|Server Error|SQLSTATE|Exception|ParseError|Route \[[^]]+\] not defined' "$RESPONSE_FILE" | sort -u || true
+            echo "=== LARAVEL LOG TAIL ==="
+            tail -n 100 "$APP/storage/logs/laravel.log" 2>/dev/null || true
+            echo "=== WEB SERVICE LOG ==="
+            journalctl --user -u galeri-local-web.service -n 80 --no-pager || true
+            exit 1
+          fi
+
+          grep -Fq 'Setiap Momen,' "$RESPONSE_FILE"
 
           echo "Deployed commit: $ACTUAL_COMMIT"
           echo "Laravel view cache: cleared"
-          echo "PostgreSQL service: active"
-          echo "Web service: active"
+          echo "Vite assets: rebuilt"
+          echo "PostgreSQL and web services: active"
           echo "Preview HTTP status: $HTTP_CODE"
           echo "Preview URL: http://10.22.22.17:8080"
