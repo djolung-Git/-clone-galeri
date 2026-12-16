@@ -264,6 +264,12 @@ jobs:
           php artisan migrate --database=pgsql_migrator --force --no-interaction
           unset DB_MIGRATOR_USERNAME DB_MIGRATOR_PASSWORD ADMIN_PASSWORD
 
+          echo "=== SEED RBAC ROLE AND PERMISSION CATALOGUE ==="
+          export DB_MIGRATOR_USERNAME=galeri_local_admin
+          export DB_MIGRATOR_PASSWORD="$(cat "$HOME/.local/var/galeri-pg-admin-password")"
+          php artisan db:seed --database=pgsql_migrator --class=RolePermissionSeeder --force --no-interaction
+          unset DB_MIGRATOR_USERNAME DB_MIGRATOR_PASSWORD
+
           echo "=== VERIFY RUNTIME ROLE READ ACCESS ==="
           APP_DB_PASSWORD="$(cat "$HOME/.local/var/galeri-app-password")"
           export PGPASSWORD="$APP_DB_PASSWORD"
@@ -271,7 +277,9 @@ jobs:
             -c "SELECT current_user;" \
             -c "SELECT count(*) AS events FROM public.events;" \
             -c "SELECT count(*) AS albums FROM public.albums;" \
-            -c "SELECT count(*) AS media FROM public.media;"
+            -c "SELECT count(*) AS media FROM public.media;" \
+            -c "SELECT name FROM public.roles WHERE guard_name = 'web' ORDER BY name;" \
+            -c "SELECT count(*) AS super_admin_permissions FROM public.role_has_permissions rhp JOIN public.roles r ON r.id = rhp.role_id JOIN public.permissions p ON p.id = rhp.permission_id WHERE r.name = 'super_admin' AND r.guard_name = 'web';"
           unset PGPASSWORD APP_DB_PASSWORD
 
           php artisan route:list --except-vendor
