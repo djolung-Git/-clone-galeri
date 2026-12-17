@@ -8,9 +8,31 @@
     <title>Galeri Sekolah SMKN 1 Krangkeng</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
+        :root {
+            --smkn-kretek: #1F5C3D;
+            --smkn-kretek-deep: #143E2A;
+            --smkn-kretek-soft: #E7F4ED;
+            --smkn-gold: #F4C84A;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .animate-fade-in-up { animation: fadeInUp 0.6s ease-out forwards; }
+        .animate-fade-in { animation: fadeIn 0.6s ease-out forwards; }
+        .animate-delay-100 { animation-delay: 100ms; }
+        .animate-delay-200 { animation-delay: 200ms; }
+        .animate-delay-300 { animation-delay: 300ms; }
+        .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease-out, transform 0.7s ease-out; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
         .carousel-transition { transition: transform 0.5s ease-in-out; }
         .carousel-active { transform: scale(1.05); }
         .prefers-reduced-motion .carousel-transition, .prefers-reduced-motion .carousel-active { transition: none; }
+        .prefers-reduced-motion .animate-fade-in-up, .prefers-reduced-motion .animate-fade-in, .prefers-reduced-motion .reveal { animation: none; opacity: 1; transform: none; transition: none; }
 
         /* Mobile: kartu jadi scroll horizontal snap. Desktop: tetap overlay absolute. */
         @media (max-width: 639px) {
@@ -65,21 +87,21 @@
                         <div class="absolute inset-0 bg-gradient-to-b from-slate-950/50 via-slate-950/40 to-slate-950/60"></div>
                     </div>
                 @empty
-                    <div class="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-950 to-blue-950"></div>
+                    <div class="absolute inset-0 bg-gradient-to-br from-[color:var(--smkn-kretek-deep)] via-slate-950 to-slate-900"></div>
                     <svg class="absolute inset-0 opacity-10" preserveAspectRatio="none" viewBox="0 0 1200 800"><defs><pattern id="dots" x="40" y="40" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="2" fill="white"/></pattern></defs><rect width="1200" height="800" fill="url(#dots)"/></svg>
                 @endforelse
             </div>
 
             <div class="relative z-10 mx-auto grid max-w-7xl gap-8 px-4 py-12 lg:grid-cols-2 lg:gap-16 sm:py-16 lg:py-20">
-                <div class="max-w-2xl text-white">
-                    <h1 class="text-4xl font-black leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.35rem]">
+                <div class="max-w-2xl text-white animate-fade-in-up">
+                    <h1 class="text-4xl font-black leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.35rem] [text-shadow:0_2px_12px_rgba(0,0,0,0.6)]">
                         Setiap Momen, Punya Cerita.
                     </h1>
-                    <p class="mt-6 text-base leading-7 text-blue-100/90 sm:text-lg">
+                    <p class="mt-6 text-base leading-7 text-emerald-100/90 sm:text-lg bg-slate-950/30 backdrop-blur-sm px-4 py-3 rounded-xl inline-block">
                         Mengabadikan setiap perjalanan, kegiatan, prestasi, dan kenangan dalam satu ruang dokumentasi sekolah.
                     </p>
-                    <div class="mt-8 flex flex-wrap items-center gap-3">
-                        <a href="#kegiatan" class="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-slate-900 shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-blue-50">
+                    <div class="mt-8 flex flex-wrap items-center gap-3 animate-fade-in-up animate-delay-200">
+                        <a href="#kegiatan" class="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-slate-900 shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-emerald-50">
                             Jelajahi Galeri
                             <span aria-hidden="true">→</span>
                         </a>
@@ -101,9 +123,9 @@
                                 </div>
 
                                 <div class="flex items-center justify-between">
-                                    <div class="text-white">
-                                        <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-200">Album terbaru</p>
-                                        <p class="mt-2 text-lg font-bold sm:text-xl">{{ $album->title }}</p>
+                                    <div class="text-white animate-fade-in-up animate-delay-300">
+                                        <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-200 bg-slate-950/40 px-2 py-1 rounded-md inline-block">Album terbaru</p>
+                                        <p class="mt-2 text-lg font-bold sm:text-xl bg-slate-950/30 px-3 py-2 -mx-3 rounded-lg backdrop-blur-sm">{{ $album->title }}</p>
                                         <p class="mt-1 text-xs text-white/70">{{ $album->event->title }}</p>
                                         <p class="text-xs text-white/60">{{ $album->created_at?->format('d M Y') }}</p>
                                     </div>
@@ -146,18 +168,18 @@
         </section>
 
         <!-- Kegiatan Terbaru -->
-        <section id="kegiatan" class="scroll-mt-28 py-14 sm:py-20">
+        <section id="kegiatan" class="scroll-mt-28 py-14 sm:py-20 bg-gradient-to-b from-slate-50 to-emerald-50/50">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <div class="flex flex-wrap items-end justify-between gap-4">
+                <div class="flex flex-wrap items-end justify-between gap-4 reveal">
                     <div>
-                        <p class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-blue-700">Arsip sekolah</p>
-                        <h2 class="mt-2 text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">Kegiatan Terbaru</h2>
+                        <p class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-emerald-700 bg-emerald-100 px-2 py-1 rounded-md inline-block">Arsip sekolah</p>
+                        <h2 class="mt-2 text-2xl font-black tracking-tight text-slate-950 sm:text-3xl bg-slate-950 px-4 py-2 rounded-lg text-white">Kegiatan Terbaru</h2>
                         <p class="mt-2 text-sm text-slate-500">Dokumentasi kegiatan yang telah dipublikasikan.</p>
                     </div>
-                    <span class="rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 shadow-sm">{{ count($recentEvents) }} kegiatan</span>
+                    <span class="rounded-full border border-emerald-200 bg-white px-4 py-2 text-xs font-semibold text-emerald-700 shadow-sm animate-fade-in animate-delay-200">{{ count($recentEvents) }} kegiatan</span>
                 </div>
 
-                <div class="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                <div class="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3 reveal">
                     @forelse ($recentEvents as $event)
                         @php
                             $coverAlbum = $event->albums->first(fn ($album) => $album->media->isNotEmpty());
@@ -214,8 +236,8 @@
 
         <!-- Tentang Galeri -->
         <section id="tentang" class="scroll-mt-28 border-y border-slate-200/90 bg-white py-14 sm:py-20">
-            <div class="mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
-                <span class="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.18em] text-blue-700">
+            <div class="mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8 reveal">
+                <span class="inline-flex items-center gap-2 rounded-full border border-emerald-100 bg-emerald-50 px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-700">
                     Tentang Galeri
                 </span>
                 <h2 class="mt-6 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">Setiap Momen, Punya Cerita.</h2>
@@ -247,6 +269,19 @@
         const dots = Array.from(document.querySelectorAll('#carousel-dots button'));
         const prevBtn = document.getElementById('prev-btn');
         const nextBtn = document.getElementById('next-btn');
+
+        const revealElements = document.querySelectorAll('.reveal');
+        if (revealElements.length) {
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        revealObserver.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1, rootMargin: '0px 0px -64px 0px' });
+            revealElements.forEach((el) => revealObserver.observe(el));
+        }
 
         if (!cards.length) return;
 
