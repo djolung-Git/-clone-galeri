@@ -14,9 +14,20 @@
             --smkn-kretek-soft: #E7F4ED;
             --smkn-gold: #F4C84A;
         }
-        .carousel-transition { transition: transform 0.5s ease-in-out; }
-        .carousel-active { transform: scale(1.05); }
+        .carousel-transition { transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1), opacity 1s cubic-bezier(0.4, 0, 0.2, 1); }
+        .carousel-active { transform: scale(1.03); }
         .prefers-reduced-motion .carousel-transition, .prefers-reduced-motion .carousel-active { transition: none; }
+
+        /* Crossfade antar kartu hanya saat carousel benar-benar bertumpuk (desktop >=1024px). */
+        @media (min-width: 1024px) {
+            #album-carousel > article { opacity: 0; }
+            #album-carousel > article.carousel-active { opacity: 1; z-index: 1; }
+        }
+
+        /* Zoom halus (Ken Burns) pada foto latar belakang hero saat ia aktif, agar pergantian terasa lebih hidup. */
+        .hero-bg-layer img { transition: transform 6000ms ease-out; transform: scale(1); }
+        .hero-bg-layer.opacity-100 img { transform: scale(1.08); }
+        .prefers-reduced-motion .hero-bg-layer img { transition: none; transform: none; }
 
         /* Mobile: kartu jadi scroll horizontal snap. Desktop: tetap overlay absolute. */
         @media (max-width: 639px) {
@@ -62,9 +73,9 @@
 
         <!-- Hero dengan timed album cards -->
         <section class="relative isolate pt-24">
-            <div id="hero-bg" class="fixed inset-0 z-0 overflow-hidden transition-all duration-500 ease-in-out">
+            <div id="hero-bg" class="fixed inset-0 z-0 overflow-hidden transition-all duration-1000 ease-in-out">
                 @forelse ($featuredAlbums as $index => $album)
-                    <div class="hero-bg-layer absolute inset-0 transition-opacity duration-500 ease-in-out {{ $index === 0 ? 'opacity-100' : 'opacity-0' }}" data-index="{{ $index }}">
+                    <div class="hero-bg-layer absolute inset-0 overflow-hidden transition-opacity duration-1000 ease-in-out {{ $index === 0 ? 'opacity-100' : 'opacity-0' }}" data-index="{{ $index }}">
                         <img src="{{ route('public.gallery.media.file', [$album->event, $album, $album->media->first(), 'thumbnail']) }}"
                              alt="{{ $album->media->first()->caption ?: ($album->media->first()->title ?: 'Dokumentasi kegiatan sekolah') }}"
                              class="h-full w-full object-cover">
@@ -98,11 +109,11 @@
                 <div class="relative min-h-[280px] sm:min-h-[360px] lg:min-h-[480px]">
                     <div id="album-carousel" class="relative h-full lg:overflow-hidden">
                         @forelse ($featuredAlbums as $index => $album)
-                            <article class="carousel-transition sm:absolute sm:inset-0 flex flex-col justify-end rounded-[2rem] bg-slate-900/70 p-5 shadow-2xl backdrop-blur-sm transition-all duration-500 sm:p-8 {{ $index === 0 ? 'carousel-active' : '' }}" data-index="{{ $index }}">
-                                <div class="absolute inset-0 -z-10">
+                            <article class="carousel-transition sm:absolute sm:inset-0 flex flex-col justify-end rounded-[2rem] bg-slate-900/70 p-5 shadow-2xl backdrop-blur-sm sm:p-8 {{ $index === 0 ? 'carousel-active' : '' }}" data-index="{{ $index }}">
+                                <div class="absolute inset-0 -z-10 overflow-hidden rounded-[2rem]">
                                     <img src="{{ route('public.gallery.media.file', [$album->event, $album, $album->media->first(), 'thumbnail']) }}"
                                          alt="{{ $album->media->first()->caption ?: ($album->media->first()->title ?: 'Dokumentasi kegiatan sekolah') }}"
-                                         class="h-full w-full object-cover opacity-90">
+                                         class="h-full w-full object-cover object-right-bottom opacity-90">
                                     <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
                                 </div>
 
@@ -248,6 +259,7 @@
     (function() {
         'use strict';
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        document.documentElement.classList.toggle('prefers-reduced-motion', prefersReducedMotion);
         const cards = Array.from(document.querySelectorAll('#album-carousel > article'));
         const bgLayers = Array.from(document.querySelectorAll('.hero-bg-layer'));
         const dots = Array.from(document.querySelectorAll('#carousel-dots button'));
