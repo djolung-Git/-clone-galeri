@@ -10,13 +10,13 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         :root {
-            --school-green: #315B43;
-            --school-green-soft: #EEF3EE;
-            --school-gold: #B79A52;
+            --school-green: #586448;
+            --school-green-soft: #E8EADF;
+            --school-terracotta: #A65338;
             --school-ink: #292D29;
             --school-muted: #777C75;
-            --school-line: #E7E8E2;
-            --school-paper: #F8F8F5;
+            --school-line: #EAE8E2;
+            --school-paper: #FFFFFF;
         }
 
         body {
@@ -37,7 +37,7 @@
             height: 2.55rem;
             border: 1px solid #DCE5DC;
             border-radius: .75rem;
-            background: #F4F7F3;
+            background: #FFFFFF;
             color: var(--school-green);
             font-size: .78rem;
             font-weight: 800;
@@ -58,7 +58,7 @@
         }
 
         .app-nav-link:hover {
-            background: #F6F7F4;
+            background: #F7F7F4;
             color: var(--school-green);
         }
 
@@ -124,7 +124,7 @@
         }
 
         .app-link:hover {
-            color: #244532;
+            color: #414A33;
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -213,7 +213,7 @@
 
         <div class="mt-auto border-t border-[#E7E8E2] p-4">
             <div class="flex min-w-0 items-center gap-3">
-                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EEF3EE] text-sm font-bold text-[#315B43]">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E8EADF] text-sm font-bold text-[#586448]">
                     {{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($layoutUser->name, 0, 1)) }}
                 </span>
                 <span class="min-w-0">
@@ -243,7 +243,7 @@
                 <div class="flex min-w-0 items-center gap-3">
                     <span class="app-brand-mark lg:hidden">GS</span>
                     <div class="min-w-0">
-                        <p class="text-[10px] font-semibold uppercase tracking-[.14em] text-[#687A69]">@yield('page-kicker', 'SMKN 1 Krangkeng')</p>
+                        <p class="text-[10px] font-semibold uppercase tracking-[.14em] text-[#586448]">@yield('page-kicker', 'SMKN 1 Krangkeng')</p>
                         <h1 class="mt-0.5 truncate text-lg font-semibold tracking-tight text-[#292D29]">@yield('page-title', 'Dashboard')</h1>
                         @hasSection('page-description')
                             <p class="mt-0.5 hidden text-xs text-[#858A82] sm:block">@yield('page-description')</p>
@@ -253,7 +253,7 @@
 
                 <div class="hidden items-center gap-2 sm:flex">
                     <span class="text-xs text-[#777C75]">{{ $layoutUser->name }}</span>
-                    <a href="{{ route('profile.edit') }}" class="flex h-8 w-8 items-center justify-center rounded-full border border-[#DCE5DC] bg-[#F4F7F3] text-xs font-semibold text-[#315B43]" aria-label="Profil saya">
+                    <a href="{{ route('profile.edit') }}" class="flex h-8 w-8 items-center justify-center rounded-full border border-[#E2E1D9] bg-[#FFFFFF] text-xs font-semibold text-[#315B43]" aria-label="Profil saya">
                         {{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($layoutUser->name, 0, 1)) }}
                     </a>
                 </div>
@@ -280,7 +280,7 @@
                         <div class="my-1 border-t border-[#E7E8E2]"></div>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button type="submit" class="w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-[#9B5148] hover:bg-[#FAF3F1]">Keluar</button>
+                            <button type="submit" class="w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-[#A65338] hover:bg-[#F8F1EE]">Keluar</button>
                         </form>
                     </nav>
                 </details>

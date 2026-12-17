@@ -14,16 +14,16 @@
 @endphp
 
 <div class="space-y-7">
-    <section class="border-b border-[#E6E9E4] pb-5">
-        <p class="text-xs text-[#818981]">Selamat datang kembali,</p>
+    <section class="border-b border-[#EAE8E2] pb-5">
+        <p class="text-xs text-[#777A70]">Selamat datang kembali,</p>
         <div class="mt-1 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>
                 <h2 class="text-[26px] font-semibold leading-tight tracking-tight text-[#303832]">{{ $user->name }}</h2>
-                <p class="mt-2 text-sm text-[#7A827B]">Pilih ruang kerja yang ingin Anda buka.</p>
+                <p class="mt-2 text-sm text-[#777A70]">Pilih ruang kerja yang ingin Anda buka.</p>
             </div>
             <div class="text-xs text-[#7A827B]">
-                <span class="font-medium text-[#315B43]">{{ $user->account_status === 'active' ? 'Akun aktif' : \Illuminate\Support\Str::headline($user->account_status) }}</span>
-                <span class="mx-1.5 text-[#C2C8C1]">·</span>
+                <span class="font-medium text-[#586448]">{{ $user->account_status === 'active' ? 'Akun aktif' : \Illuminate\Support\Str::headline($user->account_status) }}</span>
+                <span class="mx-1.5 text-[#D4D0C7]">·</span>
                 <span>{{ '@'.$user->username }}</span>
             </div>
         </div>
@@ -31,17 +31,17 @@
 
     <section>
         <div class="mb-4">
-            <h3 class="text-sm font-semibold text-[#343B35]">Ruang kerja</h3>
-            <p class="mt-1 text-xs text-[#858D86]">Menu ditampilkan sesuai hak akses akun Anda.</p>
+            <h3 class="text-sm font-semibold text-[#34372F]">Ruang kerja</h3>
+            <p class="mt-1 text-xs text-[#7B7D73]">Menu ditampilkan sesuai hak akses akun Anda.</p>
         </div>
 
         <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             @if ($canSeeEvents)
                 <a href="{{ route('events.index') }}"
-                   class="group flex min-h-[174px] flex-col rounded-xl border border-[#E4E8E3] bg-white p-5 transition-colors hover:border-[#BCCDBF]">
+                   class="group flex min-h-[174px] flex-col rounded-xl border border-[#EAE8E2] bg-white p-5 transition-colors hover:border-[#C9B9A8]">
                     <div class="flex items-center justify-between">
-                        <span class="text-[10px] font-semibold uppercase tracking-[.14em] text-[#929A92]">Dokumentasi</span>
-                        <svg class="h-[18px] w-[18px] text-[#7A8B7D] transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                        <span class="text-[10px] font-semibold uppercase tracking-[.14em] text-[#898B80]">Dokumentasi</span>
+                        <svg class="h-[18px] w-[18px] text-[#777E62] transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
                     </div>
                     <h4 class="mt-5 text-[15px] font-semibold text-[#343B35]">Kegiatan sekolah</h4>
                     <p class="mt-1.5 max-w-[32ch] text-xs leading-5 text-[#818981]">Buka kegiatan yang Anda kelola atau yang ditugaskan kepada akun Anda.</p>
@@ -91,13 +91,13 @@
     <section class="rounded-xl border border-[#E4E8E3] bg-white px-5 py-4">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h3 class="text-xs font-semibold text-[#444C45]">Informasi akun</h3>
+                <h3 class="text-xs font-semibold text-[#45483D]">Informasi akun</h3>
                 <p class="mt-1 text-[11px] text-[#858D86]">Identitas dan peran yang terhubung dengan akun ini.</p>
             </div>
             <dl class="grid gap-x-8 gap-y-3 sm:grid-cols-2">
                 <div>
-                    <dt class="text-[10px] uppercase tracking-[.1em] text-[#9AA199]">Username</dt>
-                    <dd class="mt-1 text-xs font-medium text-[#4B544C]">{{ $user->username }}</dd>
+                    <dt class="text-[10px] uppercase tracking-[.1em] text-[#929286]">Username</dt>
+                    <dd class="mt-1 text-xs font-medium text-[#4C4E43]">{{ $user->username }}</dd>
                 </div>
                 <div>
                     <dt class="text-[10px] uppercase tracking-[.1em] text-[#9AA199]">Peran</dt>
