@@ -106,7 +106,7 @@
                 @empty
                 @endforelse
                 {{-- Overlay hijau tua + aksen emas --}}
-                <div class="absolute inset-0 {{ count($featuredAlbums) ? 'bg-gradient-to-br from-[color:var(--smkn-kretek-deep)]/95 via-[color:var(--smkn-kretek-deep)]/80 to-[color:var(--smkn-kretek)]/60' : 'bg-gradient-to-br from-[color:var(--smkn-kretek-deep)] via-[color:var(--smkn-kretek)] to-[color:var(--smkn-kretek-deep)]' }}"></div>
+                <div class="absolute inset-0 {{ count($featuredAlbums) ? 'bg-gradient-to-br from-[color:var(--smkn-kretek-deep)]/95 via-[color:var(--smkn-kretek-deep)]/88 to-[color:var(--smkn-kretek-deep)]/75' : 'bg-gradient-to-br from-[color:var(--smkn-kretek-deep)] via-[color:var(--smkn-kretek)] to-[color:var(--smkn-kretek-deep)]' }}"></div>
                 <div class="dot-pattern absolute inset-0 opacity-60"></div>
                 <div class="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[color:var(--smkn-gold)]/15 blur-3xl"></div>
                 <div class="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[color:var(--smkn-gold)]/70 to-transparent"></div>
@@ -118,7 +118,7 @@
                         <span class="h-1.5 w-1.5 rounded-full bg-[color:var(--smkn-gold)]"></span>
                         Dokumentasi resmi sekolah
                     </span>
-                    <h1 class="font-display mt-6 text-4xl font-black leading-[1.05] sm:text-5xl lg:text-[3.75rem]">
+                    <h1 class="font-script mt-6 text-5xl font-bold leading-[1.1] sm:text-6xl lg:text-7xl">
                         Setiap Momen,<br>
                         Punya <span class="relative inline-block text-[color:var(--smkn-gold)]">Cerita.<svg class="absolute -bottom-2 left-0 h-3 w-full" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9 Q 50 1 100 6 T 198 4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span>
                     </h1>
