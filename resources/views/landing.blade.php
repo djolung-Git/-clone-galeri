@@ -7,6 +7,8 @@
     <meta name="description" content="Galeri dokumentasi resmi SMKN 1 Krangkeng. Setiap momen punya cerita.">
     <meta name="theme-color" content="#0D2B1D">
     <title>Galeri Sekolah SMKN 1 Krangkeng</title>
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=dancing-script:600,700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         :root {
@@ -21,6 +23,7 @@
         html { scroll-behavior: smooth; }
         body { background: var(--smkn-cream); }
         .font-display { letter-spacing: -0.03em; }
+        .font-script { font-family: 'Dancing Script', 'Brush Script MT', cursive; letter-spacing: 0; text-shadow: 0 4px 24px rgba(0, 0, 0, .35); }
 
         /* Navbar: transparan di atas hero, jadi kaca hijau setelah scroll */
         #site-header { transition: background-color .3s ease, box-shadow .3s ease; }
@@ -275,7 +278,7 @@
                 <span class="inline-flex items-center gap-2 rounded-full border border-[color:var(--smkn-gold)]/40 bg-[color:var(--smkn-gold)]/10 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[color:var(--smkn-gold)]">
                     Tentang Galeri
                 </span>
-                <h2 class="font-display mt-6 text-3xl font-black sm:text-5xl">Setiap Momen, Punya <span class="text-[color:var(--smkn-gold)]">Cerita.</span></h2>
+                <h2 class="font-script mt-6 text-5xl font-bold leading-[1.15] sm:text-6xl lg:text-7xl">Setiap Momen,<br> Punya <span class="text-[color:var(--smkn-gold)]">Cerita.</span></h2>
                 <div class="mx-auto mt-6 h-1 w-16 rounded-full bg-[color:var(--smkn-gold)]"></div>
                 <p class="mt-8 text-base leading-8 text-emerald-50/85">
                     Galeri Sekolah SMKN 1 Krangkeng adalah ruang dokumentasi digital yang mengabadikan setiap perjalanan, kegiatan, prestasi, dan kenangan warga sekolah. Semua dokumentasi diproses, ditinjau, dan dipublikasikan dengan standar kualitas tinggi agar dapat dinikmati oleh publik secara luas.
