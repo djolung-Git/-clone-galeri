@@ -32,9 +32,9 @@
         .nav-link:hover::after, .nav-link[aria-current="page"]::after { transform: scaleX(1); }
 
         /* ===== Hero "timed cards opening" ===== */
-        .hero { --cw: 9.5rem; --ch: 13.3rem; --gap: .7rem; --card-step: calc(var(--cw) * .58); --interval: 6000ms; min-height: calc(100svh - 7.25rem); }
-        @media (min-width: 640px) { .hero { --cw: 12rem; --ch: 16.8rem; --gap: .85rem; --card-step: calc(var(--cw) * .58); min-height: calc(100svh - 4.5rem); } }
-        @media (min-width: 1024px) { .hero { --cw: 14.5rem; --ch: 20.3rem; --gap: 1rem; --card-step: calc(var(--cw) * .58); min-height: max(640px, calc(100svh - 4.5rem)); } }
+        .hero { --cw: 9rem; --ch: 12.75rem; --gap: .75rem; --interval: 5000ms; min-height: calc(100svh - 7.25rem); }
+        @media (min-width: 640px) { .hero { --cw: 12rem; --ch: 16.5rem; --gap: .9rem; min-height: calc(100svh - 4.5rem); } }
+        @media (min-width: 1024px) { .hero { --cw: 14rem; --ch: 19.5rem; --gap: 1.1rem; min-height: max(680px, calc(100svh - 4.5rem)); } }
         .font-condensed { font-family: 'Bebas Neue', 'Oswald', 'Arial Narrow', Impact, sans-serif; }
 
         .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.07); transition: opacity .9s ease, transform 7s ease-out; }
@@ -51,9 +51,8 @@
         .hero-info > .gallery-slide.is-active { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition: opacity .7s ease .5s, transform .7s cubic-bezier(.2, .8, .2, 1) .5s, visibility 0s; }
         .hero-title { font-size: clamp(3.1rem, 7.2vw, 6.75rem); line-height: .92; letter-spacing: .012em; text-transform: uppercase; text-shadow: 0 6px 32px rgba(0, 0, 0, .45); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 
-        .hero-album-stage { position: relative; display: flex; width: 100%; min-width: 0; flex-direction: column; align-items: flex-end; align-self: end; justify-self: end; margin-top: auto; }
-        .hero-cards { position: relative; width: 100%; height: var(--ch); }
-        .hero-card { position: absolute; top: 0; right: 0; left: auto; width: var(--cw); height: var(--ch); padding: 0; border: 1px solid rgba(255, 255, 255, .22); border-radius: 1rem; overflow: hidden; cursor: pointer; text-align: left; color: #fff; background: var(--smkn-kretek-deep); box-shadow: 0 18px 40px -14px rgba(0, 0, 0, .6); transform: translate3d(calc(var(--slot) * var(--card-step) * -1), 0, 0); transition: transform 1s cubic-bezier(.22, 1, .36, 1), opacity .55s ease, border-color .25s ease; will-change: transform; backface-visibility: hidden; }
+        .hero-cards { position: relative; height: var(--ch); }
+        .hero-card { position: absolute; left: 0; top: 0; width: var(--cw); height: var(--ch); padding: 0; border: 1px solid rgba(255, 255, 255, .22); border-radius: 1.15rem; overflow: hidden; cursor: pointer; text-align: left; color: #fff; background: var(--smkn-kretek-deep); box-shadow: 0 18px 40px -14px rgba(0, 0, 0, .6); transform: translateX(calc(var(--slot) * (var(--cw) + var(--gap)))); transition: transform .8s cubic-bezier(.2, .8, .2, 1), opacity .5s ease, border-color .25s ease; }
         .hero-card:hover { border-color: var(--smkn-gold); }
         .hero-card:focus-visible { outline: 2px solid var(--smkn-gold); outline-offset: 3px; }
         .hero-card.is-current { opacity: 0; pointer-events: none; }
@@ -61,7 +60,7 @@
         .hero-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
         .hero-card:hover img { transform: scale(1.06); }
 
-        .hero-opener { position: absolute; z-index: 1; overflow: hidden; box-sizing: border-box; border: 1px solid rgba(255, 255, 255, .24); background-size: cover; background-position: center; background-repeat: no-repeat; pointer-events: none; transform-origin: center center; backface-visibility: hidden; will-change: transform; }
+        .hero-opener { position: absolute; z-index: 1; overflow: hidden; background-size: cover; background-position: center; pointer-events: none; will-change: left, top, width, height; }
         .hero-opener::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, rgba(13, 43, 29, .9), rgba(13, 43, 29, .45) 50%, transparent), linear-gradient(to top, rgba(13, 43, 29, .9), transparent 55%, rgba(13, 43, 29, .35)); }
 
         .hero-btn { display: inline-flex; height: 2.75rem; width: 2.75rem; align-items: center; justify-content: center; border-radius: 9999px; border: 1px solid rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .08); color: #fff; backdrop-filter: blur(6px); transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
@@ -87,7 +86,7 @@
         <section id="hero" class="hero relative isolate flex overflow-hidden bg-[color:var(--smkn-kretek-deep)] text-white" data-count="{{ count($featuredAlbums) }}" aria-label="Album pilihan">
             <div class="absolute inset-0 -z-10">
                 @forelse ($featuredAlbums as $index => $album)
-                    <img src="{{ route('public.gallery.media.file', [$album->event, $album, $album->media->first(), 'web']) }}"
+                    <img src="{{ route('public.gallery.media.file', [$album->event, $album, $album->media->first(), 'thumbnail']) }}"
                          alt="" aria-hidden="true" data-hero-bg
                          class="hero-bg {{ $index === 0 ? 'is-active' : '' }}">
                 @empty
@@ -146,7 +145,7 @@
                 </div>
 
                 @if (count($featuredAlbums) > 1)
-                    <div class="hero-album-stage min-w-0">
+                    <div class="min-w-0">
                         <div id="hero-cards" class="hero-cards" role="group" aria-label="Pilih album">
                             @foreach ($featuredAlbums as $index => $album)
                                 <button type="button" data-index="{{ $index }}"
@@ -155,15 +154,15 @@
                                         aria-label="Tampilkan album {{ $album->title }}">
                                     <img src="{{ route('public.gallery.media.file', [$album->event, $album, $album->media->first(), 'thumbnail']) }}" alt="" loading="lazy" draggable="false">
                                     <span class="absolute inset-0 bg-gradient-to-t from-[color:var(--smkn-kretek-deep)]/95 via-[color:var(--smkn-kretek-deep)]/25 to-transparent"></span>
-                                    <span class="absolute inset-x-3 bottom-3">
-                                        <span class="block truncate text-[9px] font-semibold uppercase tracking-[0.14em] text-[color:var(--smkn-gold)]">{{ $album->event->title }}</span>
-                                        <span class="font-condensed mt-1 line-clamp-2 block text-lg leading-[1.02] tracking-wide text-white sm:text-xl">{{ $album->title }}</span>
+                                    <span class="absolute inset-x-4 bottom-4">
+                                        <span class="block truncate text-[10px] font-semibold uppercase tracking-[0.14em] text-[color:var(--smkn-gold)] sm:text-[11px]">{{ $album->event->title }}</span>
+                                        <span class="font-condensed mt-1 line-clamp-3 block text-xl leading-[1.02] tracking-wide text-white sm:text-2xl lg:text-[1.7rem]">{{ $album->title }}</span>
                                     </span>
                                 </button>
                             @endforeach
                         </div>
 
-                        <div class="mt-5 flex w-full items-center justify-end gap-4">
+                        <div class="mt-6 flex items-center justify-between gap-4">
                             <div class="flex gap-2">
                                 <button type="button" id="prev-btn" class="hero-btn" aria-label="Album sebelumnya">
                                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
@@ -302,7 +301,7 @@
         if (!hero || total < 2) return;
 
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const OPEN_MS = 1120;
+        const OPEN_MS = 850;
         let active = 0;
         let busy = false;
         const slotOf = (i, a) => ((i - a + total) % total) - 1;
@@ -353,103 +352,45 @@
 
         const inView = (rect, hr) => rect.right > hr.left + 8 && rect.left < hr.right - 8;
 
-        const go = async (target) => {
+        const go = (target) => {
             target = (target + total) % total;
             if (busy || target === active) return;
 
+            const forward = target === (active + 1) % total;
             const card = cards[target];
-            const bg = bgs[target];
-            const heroRect = hero.getBoundingClientRect();
-            const cardRect = card.getBoundingClientRect();
-            const cardVisible = cardRect.right > heroRect.left + 8
-                && cardRect.left < heroRect.right - 8
-                && cardRect.bottom > heroRect.top + 8
-                && cardRect.top < heroRect.bottom - 8;
-            const canOpen = !reduced && cardVisible && typeof card.animate === 'function';
-            const previous = active;
+            const hr = hero.getBoundingClientRect();
+            const cr = card.getBoundingClientRect();
+            const canOpen = forward && !reduced && inView(cr, hr) && typeof card.animate === 'function';
+            const prev = active;
+            active = target;
+
+            setSlides();
+            restartProgress();
 
             if (!canOpen) {
-                active = target;
-                setSlides();
-                restartProgress();
                 showBg(active, false);
-                setCards(previous);
+                setCards(prev);
                 return;
             }
 
             busy = true;
-            let opener = null;
+            const opener = document.createElement('div');
+            opener.className = 'hero-opener';
+            opener.style.backgroundImage = 'url("' + card.querySelector('img').currentSrc + '")';
+            const from = { left: cr.left - hr.left + 'px', top: cr.top - hr.top + 'px', width: cr.width + 'px', height: cr.height + 'px', borderRadius: '18px' };
+            const to = { left: '0px', top: '0px', width: hr.width + 'px', height: hr.height + 'px', borderRadius: '0px' };
+            Object.assign(opener.style, from);
+            hero.appendChild(opener);
 
-            try {
-                // Pastikan foto resolusi penuh sudah siap sebelum animasi dimulai.
-                try {
-                    if (bg?.decode) await bg.decode();
-                } catch (e) {
-                    // Tetap lanjut dengan sumber gambar yang tersedia.
-                }
+            setCards(prev);
 
-                const imageSrc = bg?.currentSrc || bg?.src || card.querySelector('img')?.currentSrc;
-                active = target;
-                setSlides();
-                restartProgress();
-
-                if (!imageSrc) {
-                    showBg(active, false);
-                    setCards(previous);
-                    return;
-                }
-
-                const left = cardRect.left - heroRect.left;
-                const top = cardRect.top - heroRect.top;
-                const scale = Math.max(heroRect.width / cardRect.width, heroRect.height / cardRect.height) * 1.015;
-                const moveX = heroRect.width / 2 - (left + cardRect.width / 2);
-                const moveY = heroRect.height / 2 - (top + cardRect.height / 2);
-
-                opener = document.createElement('div');
-                opener.className = 'hero-opener';
-                opener.style.left = left + 'px';
-                opener.style.top = top + 'px';
-                opener.style.width = cardRect.width + 'px';
-                opener.style.height = cardRect.height + 'px';
-                opener.style.backgroundImage = 'url("' + imageSrc + '")';
-                hero.appendChild(opener);
-
-                setCards(previous);
-
-                // Hanya transform yang bergerak: browser dapat menjalankannya di compositor.
-                await opener.animate([
-                    {
-                        transform: 'translate3d(0, 0, 0) scale(1)',
-                        borderRadius: '16px',
-                        borderColor: 'rgba(255, 255, 255, .24)',
-                    },
-                    {
-                        transform: 'translate3d(' + moveX + 'px, ' + moveY + 'px, 0) scale(' + scale + ')',
-                        borderRadius: '0px',
-                        borderColor: 'rgba(255, 255, 255, 0)',
-                    },
-                ], {
-                    duration: OPEN_MS,
-                    easing: 'cubic-bezier(.22, 1, .36, 1)',
-                    fill: 'forwards',
-                }).finished;
-
-                // Tukar ke foto hero, lalu lepaskan lapisan pembuka tanpa kilatan.
-                showBg(active, true);
-                await opener.animate([{ opacity: 1 }, { opacity: 0 }], {
-                    duration: 240,
-                    easing: 'ease-out',
-                    fill: 'forwards',
-                }).finished;
-            } catch (e) {
-                active = target;
-                setSlides();
-                showBg(active, true);
-                setCards(previous);
-            } finally {
-                opener?.remove();
-                busy = false;
-            }
+            opener.animate([from, to], { duration: OPEN_MS, easing: 'cubic-bezier(.7, 0, .2, 1)', fill: 'forwards' }).finished
+                .then(() => {
+                    showBg(active, true);
+                    return opener.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, fill: 'forwards' }).finished;
+                })
+                .catch(() => showBg(active, true))
+                .finally(() => { opener.remove(); busy = false; });
         };
 
         document.getElementById('next-btn')?.addEventListener('click', () => go(active + 1));
