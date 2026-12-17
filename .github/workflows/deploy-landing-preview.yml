@@ -3,7 +3,7 @@ name: Deploy Galeri landing page to Debian preview
 on:
   push:
     branches:
-      - ops/deploy-landing-preview-v9
+      - feature/phase-2-identity-catalog
 
 permissions:
   contents: read
@@ -26,7 +26,6 @@ jobs:
 
           APP="/home/ghrunner/apps/galeri-sekolah"
           BRANCH="feature/phase-2-identity-catalog"
-          EXPECTED_COMMIT="00ce222f688a0f4ca260cac44ef8f404bbf624e2"
 
           test "$(id -un)" = "ghrunner"
           test -d "$APP/.git"
@@ -62,11 +61,13 @@ jobs:
           git merge --ff-only "origin/$BRANCH"
 
           ACTUAL_COMMIT="$(git rev-parse HEAD)"
-          test "$ACTUAL_COMMIT" = "$EXPECTED_COMMIT"
+          REMOTE_COMMIT="$(git rev-parse FETCH_HEAD)"
+          test "$ACTUAL_COMMIT" = "$REMOTE_COMMIT"
           grep -Fq 'gallery-slide.is-active' resources/views/landing.blade.php
           grep -Fq 'Setiap Momen,' resources/views/landing.blade.php
-          grep -Fq -- '--school-terracotta: #A65338' resources/views/landing.blade.php
-          ! grep -Eq 'blue-[0-9]+' resources/views/landing.blade.php
+          grep -Fq -- '--smkn-kretek: #1F5C3D' resources/views/landing.blade.php
+          grep -Fq -- '--smkn-gold: #F4C84A' resources/views/landing.blade.php
+          ! grep -Eq 'blue-[0-9]+|#2563eb' resources/views/landing.blade.php
 
           export PATH="/home/ghrunner/.local/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
           npm ci --no-audit --no-fund
@@ -74,6 +75,7 @@ jobs:
           test -s public/build/manifest.json
 
           php artisan view:clear --no-interaction
+          php artisan view:cache --no-interaction
 
           RUNTIME_DIR="/run/user/$(id -u)"
           export XDG_RUNTIME_DIR="$RUNTIME_DIR"

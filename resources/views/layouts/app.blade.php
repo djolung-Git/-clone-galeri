@@ -5,176 +5,348 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#0D2B1D">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <title>@yield('page-title', 'Dashboard') · {{ config('app.name', 'Galeri Sekolah') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        :root {
+            --school-green: #1F5C3D;
+            --school-green-soft: #E7F4ED;
+            --school-gold: #F4C84A;
+            --school-gold-soft: #FFF7DC;
+            --school-green-deep: #0D2B1D;
+            --school-crest-gray: #A6A6A8;
+            --school-ink: #292D29;
+            --school-muted: #777C75;
+            --school-line: #E7EAE5;
+            --school-paper: #FFFFFF;
+        }
+
+        body {
+            background: var(--school-paper);
+            color: var(--school-ink);
+        }
+
+        .app-sidebar {
+            background: #fff;
+            border-right: 1px solid var(--school-line);
+        }
+
+        .app-sidebar > div:first-child {
+            position: relative;
+        }
+
+        .app-sidebar > div:first-child::after {
+            position: absolute;
+            right: 1.25rem;
+            bottom: -1px;
+            left: 1.25rem;
+            height: 2px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--school-green) 0 58%, var(--school-gold) 58% 100%);
+            content: "";
+        }
+
+        .app-brand-mark {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.55rem;
+            height: 2.55rem;
+            border: 1px solid #DCE9DE;
+            border-radius: .75rem;
+            background: #FFFFFF;
+            color: var(--school-green);
+            font-size: .78rem;
+            font-weight: 800;
+            letter-spacing: .04em;
+        }
+
+        .app-nav-link {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            min-height: 2.65rem;
+            border-radius: .55rem;
+            padding: .62rem .75rem;
+            color: #626860;
+            font-size: .85rem;
+            font-weight: 500;
+            transition: background .15s ease, color .15s ease;
+        }
+
+        .app-nav-link:hover {
+            background: #F5F8F5;
+            color: var(--school-green);
+        }
+
+        .app-nav-link.is-active {
+            background: var(--school-green-soft);
+            color: var(--school-green);
+            font-weight: 650;
+            box-shadow: inset 0 0 0 1px rgba(31, 92, 61, .05);
+        }
+
+        .app-nav-link.is-active::before {
+            width: 3px;
+            height: 1.2rem;
+            margin-left: -.75rem;
+            margin-right: calc(.75rem - 3px);
+            border-radius: 0 3px 3px 0;
+            background: var(--school-green);
+            content: "";
+        }
+
+        .app-nav-link svg {
+            width: 1.05rem;
+            height: 1.05rem;
+            flex: none;
+            opacity: .85;
+        }
+
+        .app-nav-sub {
+            display: flex;
+            align-items: center;
+            gap: .55rem;
+            margin: .1rem 0 .1rem 2.35rem;
+            border-radius: .5rem;
+            padding: .5rem .65rem;
+            color: #777C75;
+            font-size: .76rem;
+            font-weight: 500;
+        }
+
+        .app-nav-sub:hover,
+        .app-nav-sub.is-active {
+            background: #F5F8F5;
+            color: var(--school-green);
+        }
+
+        .app-topbar {
+            border-bottom: 1px solid var(--school-line);
+            background: rgba(255,255,255,.98);
+            box-shadow: inset 0 -2px 0 rgba(244, 200, 74, .36);
+        }
+
+        .app-mobile-menu {
+            border: 1px solid var(--school-line);
+            background: #fff;
+            box-shadow: 0 12px 30px rgba(33, 40, 34, .10);
+        }
+
+        .app-main-card {
+            border: 1px solid var(--school-line);
+            background: #fff;
+        }
+
+        .app-link {
+            color: var(--school-green);
+        }
+
+        .app-link:hover {
+            color: #143E2A;
+        }
+
+        .app-account-menu > summary {
+            list-style: none;
+        }
+
+        .app-account-menu > summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .app-account-menu[open] .app-account-chevron {
+            transform: rotate(180deg);
+        }
+
+        .app-account-menu-panel {
+            transform-origin: top right;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
+<body class="min-h-screen antialiased">
 @php
     $layoutUser = auth()->user();
     $layoutRoles = $layoutUser->getRoleNames()->map(
         fn ($role) => \Illuminate\Support\Str::headline($role)
     );
+    $layoutCanSeeEvents = config('events.enabled')
+        && ($layoutUser->can('events.create') || $layoutUser->hasAnyRole(['teacher', 'student']));
 @endphp
 
 <div class="min-h-screen">
-    <aside class="fixed inset-y-0 left-0 z-30 hidden w-72 flex-col border-r border-slate-200 bg-white lg:flex">
-        <div class="border-b border-slate-100 px-6 py-6">
+    <aside class="app-sidebar fixed inset-y-0 left-0 z-30 hidden w-64 flex-col lg:flex">
+        <div class="border-b border-[#E7E8E2] px-5 py-5">
             <a href="{{ route('dashboard') }}" class="flex items-center gap-3">
-                <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-700 text-sm font-extrabold tracking-wide text-white shadow-sm">GS</span>
-                <span>
-                    <span class="block text-sm font-extrabold tracking-wide text-slate-900">GALERI SEKOLAH</span>
-                    <span class="mt-1 block text-xs text-slate-500">SMKN 1 Krangkeng</span>
+                <img src="{{ asset('images/crest-smkn1-krangkeng.webp') }}" alt="Lambang SMKN 1 Krangkeng" width="48" height="52" decoding="async" class="h-12 w-12 shrink-0 object-contain">
+                <span class="min-w-0">
+                    <span class="block truncate text-[12px] font-bold tracking-[.08em] text-[#303630]">GALERI SEKOLAH</span>
+                    <span class="mt-1 block text-[11px] text-[#878C84]">SMKN 1 Krangkeng</span>
                 </span>
             </a>
         </div>
 
-        <div class="px-4 pt-7">
-            <p class="px-3 text-[11px] font-bold uppercase tracking-widest text-slate-400">Menu utama</p>
-            <nav class="mt-3 space-y-1">
+        <div class="px-3 pt-6">
+            <p class="px-3 text-[10px] font-bold uppercase tracking-[.15em] text-[#A0A49D]">Menu</p>
+            <nav class="mt-2 space-y-1" aria-label="Navigasi utama">
                 <a href="{{ route('dashboard') }}"
                    @if (request()->routeIs('dashboard')) aria-current="page" @endif
-                   class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition {{ request()->routeIs('dashboard') ? 'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-100' : 'text-slate-600 hover:bg-slate-50 hover:text-blue-700' }}">
-                    <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <rect x="3" y="3" width="8" height="8" rx="1.5"/>
-                        <rect x="13" y="3" width="8" height="5" rx="1.5"/>
-                        <rect x="13" y="10" width="8" height="11" rx="1.5"/>
-                        <rect x="3" y="13" width="8" height="8" rx="1.5"/>
-                    </svg>
+                   class="app-nav-link {{ request()->routeIs('dashboard') ? 'is-active' : '' }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg>
                     Dashboard
                 </a>
 
                 @if (config('events.enabled'))
-                    <a href="{{ route('public.gallery.index') }}"
-                       class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-blue-700">
-                        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                            <rect x="3" y="3" width="18" height="18" rx="2"/>
-                            <circle cx="8.5" cy="8.5" r="1.5"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m21 15-5-5L5 21"/>
-                        </svg>
-                        Lihat Galeri Publik
+                    <a href="{{ route('public.gallery.index') }}" class="app-nav-link">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path stroke-linecap="round" stroke-linejoin="round" d="m21 15-5-5L5 21"/></svg>
+                        Galeri publik
+                    </a>
+                @endif
+
+                @if ($layoutCanSeeEvents)
+                    <a href="{{ route('events.index') }}"
+                       @if (request()->routeIs('events.*')) aria-current="page" @endif
+                       class="app-nav-link {{ request()->routeIs('events.*') ? 'is-active' : '' }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="17" rx="2"/><path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18"/></svg>
+                        Kegiatan
                     </a>
                 @endif
 
                 @can('users.view')
                     <a href="{{ route('admin.accounts.index') }}"
                        @if (request()->routeIs('admin.accounts.*')) aria-current="page" @endif
-                       class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition {{ request()->routeIs('admin.accounts.*') ? 'bg-blue-50 font-semibold text-blue-700 ring-1 ring-inset ring-blue-100' : 'text-slate-600 hover:bg-slate-50 hover:text-blue-700' }}">
-                        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                            <circle cx="10" cy="7" r="4"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M20 8v6m3-3h-6"/>
-                        </svg>
-                        Manajemen Akun
+                       class="app-nav-link {{ request()->routeIs('admin.accounts.*') ? 'is-active' : '' }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path stroke-linecap="round" stroke-linejoin="round" d="M20 8v6m3-3h-6"/></svg>
+                        Manajemen akun
                     </a>
                     @can('users.create')
                         <a href="{{ route('admin.accounts.import') }}"
                            @if (request()->routeIs('admin.accounts.import')) aria-current="page" @endif
-                           class="ml-8 flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold transition {{ request()->routeIs('admin.accounts.import') ? 'bg-indigo-50 text-indigo-700' : 'text-slate-500 hover:bg-slate-50 hover:text-indigo-700' }}">
-                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3"/>
-                            </svg>
-                            Import Akun
+                           class="app-nav-sub {{ request()->routeIs('admin.accounts.import') ? 'is-active' : '' }}">
+                            Import akun
                         </a>
                     @endcan
                 @endcan
+            </nav>
 
-                @if (config('events.enabled') && (auth()->user()->can('events.create') || auth()->user()->hasAnyRole(['teacher', 'student'])))
-                    <a href="{{ route('events.index') }}"
-                       @if (request()->routeIs('events.*')) aria-current="page" @endif
-                       class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition {{ request()->routeIs('events.*') ? 'bg-blue-50 font-semibold text-blue-700 ring-1 ring-inset ring-blue-100' : 'text-slate-600 hover:bg-slate-50 hover:text-blue-700' }}">
-                        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                            <rect x="3" y="4" width="18" height="17" rx="2"/>
-                            <path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18"/>
-                        </svg>
-                        Kegiatan
-                    </a>
-                @endif
-
+            <p class="mt-7 px-3 text-[10px] font-bold uppercase tracking-[.15em] text-[#A0A49D]">Akun</p>
+            <nav class="mt-2 space-y-1" aria-label="Pengaturan akun">
                 <a href="{{ route('profile.edit') }}"
                    @if (request()->routeIs('profile.*')) aria-current="page" @endif
-                   class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition {{ request()->routeIs('profile.*') ? 'bg-blue-50 font-semibold text-blue-700 ring-1 ring-inset ring-blue-100' : 'text-slate-600 hover:bg-slate-50 hover:text-blue-700' }}">
-                    <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <circle cx="12" cy="8" r="4"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 21a8 8 0 0 1 16 0"/>
-                    </svg>
-                    Profil Saya
+                   class="app-nav-link {{ request()->routeIs('profile.*') ? 'is-active' : '' }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path stroke-linecap="round" stroke-linejoin="round" d="M4 21a8 8 0 0 1 16 0"/></svg>
+                    Profil saya
                 </a>
             </nav>
         </div>
 
-        <div class="mt-auto border-t border-slate-100 p-5">
-            <div class="rounded-xl bg-slate-50 p-3">
-                <p class="truncate text-sm font-semibold text-slate-800">{{ $layoutUser->name }}</p>
-                <p class="mt-1 truncate text-xs text-slate-500">{{ $layoutUser->username }}</p>
-                <div class="mt-2 flex flex-wrap gap-1">
-                    @forelse ($layoutRoles as $role)
-                        <span class="rounded-full bg-blue-50 px-2 py-1 text-[11px] font-semibold text-blue-700">{{ $role }}</span>
-                    @empty
-                        <span class="text-xs text-slate-400">Belum ada role</span>
-                    @endforelse
-                </div>
+        <div class="mt-auto border-t border-[#E7E8E2] p-4">
+            <div class="flex min-w-0 items-center gap-3">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#DADDD9] bg-[#F1F2EF] text-sm font-bold text-[#1F5C3D]">
+                    {{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($layoutUser->name, 0, 1)) }}
+                </span>
+                <span class="min-w-0">
+                    <span class="block truncate text-xs font-semibold text-[#363B35]">{{ $layoutUser->name }}</span>
+                    <span class="mt-0.5 block truncate text-[11px] text-[#858A82]">{{ '@'.$layoutUser->username }}</span>
+                </span>
             </div>
-            <form method="POST" action="{{ route('logout') }}" class="mt-3">
-                @csrf
-                <button type="submit" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700">
-                    Keluar dari akun
-                </button>
-            </form>
+            <div class="mt-2 flex flex-wrap gap-1">
+                @forelse ($layoutRoles as $role)
+                    <span class="text-[10px] text-[#777C75]">{{ $role }}@if (!$loop->last),@endif</span>
+                @empty
+                    <span class="text-[10px] text-[#858A82]">Belum ada role</span>
+                @endforelse
+            </div>
         </div>
     </aside>
 
-    <div class="min-h-screen min-w-0 lg:pl-72">
-        <header class="sticky top-0 z-20 border-b border-slate-200 bg-white/95 shadow-sm shadow-slate-200/30 backdrop-blur">
-            <div class="mx-auto flex max-w-screen-2xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
-                <div class="min-w-0">
-                    <p class="text-xs font-semibold uppercase tracking-widest text-blue-700">@yield('page-kicker', 'SMKN 1 Krangkeng')</p>
-                    <h1 class="mt-1 truncate text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">@yield('page-title', 'Dashboard')</h1>
-                    @hasSection('page-description')
-                        <p class="mt-1 hidden text-sm text-slate-500 sm:block">@yield('page-description')</p>
-                    @endif
+    <div class="min-h-screen min-w-0 lg:pl-64">
+        <header class="app-topbar sticky top-0 z-20">
+            <div class="mx-auto flex max-w-screen-2xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
+                <div class="flex min-w-0 items-center gap-3">
+                    <img src="{{ asset('images/crest-smkn1-krangkeng.webp') }}" alt="Lambang SMKN 1 Krangkeng" width="40" height="44" decoding="async" class="h-10 w-10 shrink-0 object-contain lg:hidden">
+                    <div class="min-w-0">
+                        <p class="text-[10px] font-semibold uppercase tracking-[.14em] text-[#1F5C3D]">@yield('page-kicker', 'SMKN 1 Krangkeng')</p>
+                        <h1 class="mt-0.5 truncate text-lg font-semibold tracking-tight text-[#292D29]">@yield('page-title', 'Dashboard')</h1>
+                        @hasSection('page-description')
+                            <p class="mt-0.5 hidden text-xs text-[#858A82] sm:block">@yield('page-description')</p>
+                        @endif
+                    </div>
                 </div>
 
-                <div class="hidden items-center gap-2 sm:flex">
-                    <a href="{{ route('profile.edit') }}" class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Profil</a>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-700">Keluar</button>
-                    </form>
+                <div class="ml-auto flex items-center gap-2">
+                    <details class="relative sm:hidden">
+                        <summary class="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-lg border border-[#E7E8E2] bg-white text-[#4B554C] transition hover:border-[#B9CEBF] hover:bg-[#F5F8F5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4C84A]" aria-label="Buka menu navigasi">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                        </summary>
+                        <nav class="app-mobile-menu absolute right-0 top-11 z-50 flex w-60 flex-col gap-1 rounded-xl p-2" aria-label="Navigasi mobile">
+                            <a href="{{ route('dashboard') }}" class="rounded-lg px-3 py-2.5 text-sm {{ request()->routeIs('dashboard') ? 'bg-[#E7F4ED] font-semibold text-[#1F5C3D]' : 'text-[#626860] hover:bg-[#F5F8F5]' }}">Dashboard</a>
+                            @if (config('events.enabled'))
+                                <a href="{{ route('public.gallery.index') }}" class="rounded-lg px-3 py-2.5 text-sm text-[#626860] hover:bg-[#F5F8F5]">Galeri publik</a>
+                            @endif
+                            @if ($layoutCanSeeEvents)
+                                <a href="{{ route('events.index') }}" class="rounded-lg px-3 py-2.5 text-sm {{ request()->routeIs('events.*') ? 'bg-[#E7F4ED] font-semibold text-[#1F5C3D]' : 'text-[#626860] hover:bg-[#F5F8F5]' }}">Kegiatan</a>
+                            @endif
+                            @can('users.view')
+                                <a href="{{ route('admin.accounts.index') }}" class="rounded-lg px-3 py-2.5 text-sm {{ request()->routeIs('admin.accounts.*') ? 'bg-[#E7F4ED] font-semibold text-[#1F5C3D]' : 'text-[#626860] hover:bg-[#F5F8F5]' }}">Manajemen akun</a>
+                                @can('users.create')
+                                    <a href="{{ route('admin.accounts.import') }}" class="rounded-lg px-3 py-2 pl-6 text-xs text-[#777C75] hover:bg-[#F5F8F5]">Import akun</a>
+                                @endcan
+                            @endcan
+                        </nav>
+                    </details>
+
+                    <details class="app-account-menu relative">
+                        <summary class="flex cursor-pointer list-none items-center gap-2 rounded-full p-0.5 pl-2 transition hover:bg-[#F5F8F5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4C84A]" aria-label="Buka menu akun">
+                            <span class="hidden max-w-[150px] truncate text-xs font-medium text-[#6F786F] sm:inline">{{ $layoutUser->name }}</span>
+                            <span class="flex h-9 w-9 items-center justify-center rounded-full border border-[#DCE3DD] bg-[#E7F4ED] text-sm font-semibold text-[#1F5C3D]">
+                                {{ Illuminate\Support\Str::upper(Illuminate\Support\Str::substr($layoutUser->name, 0, 1)) }}
+                            </span>
+                            <svg class="app-account-chevron mr-1 h-3.5 w-3.5 text-[#858D86]" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </summary>
+
+                        <div class="app-account-menu-panel absolute right-0 top-full z-[60] mt-2 w-64 overflow-hidden rounded-xl border border-[#E4E8E3] bg-white shadow-[0_14px_38px_rgba(25,45,32,0.14)]">
+                            <div class="border-b border-[#E7EAE5] px-4 py-3.5">
+                                <p class="truncate text-sm font-semibold text-[#303832]">{{ $layoutUser->name }}</p>
+                                <p class="mt-0.5 truncate text-xs text-[#858D86]">{{ '@'.$layoutUser->username }}</p>
+                                <p class="mt-2 text-[10px] font-medium uppercase tracking-[.1em] text-[#1F5C3D]">{{ $layoutRoles->implode(', ') ?: 'Akun sekolah' }}</p>
+                            </div>
+                            <a href="{{ route('profile.edit') }}" class="flex items-center gap-2.5 px-4 py-3 text-sm text-[#4D554F] transition hover:bg-[#F5F8F5] hover:text-[#1F5C3D]">
+                                <svg class="h-4 w-4 text-[#66816D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path stroke-linecap="round" stroke-linejoin="round" d="M4 21a8 8 0 0 1 16 0"/></svg>
+                                Profil saya
+                            </a>
+                            <div class="border-t border-[#EEF0ED]"></div>
+                            <form method="POST" action="{{ route('logout') }}" class="p-2">
+                                @csrf
+                                <button type="submit" class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2.5 text-left text-sm font-semibold text-[#1F5C3D] transition hover:bg-[#E7F4ED]">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-6"/></svg>
+                                    Keluar dari akun
+                                </button>
+                            </form>
+                        </div>
+                    </details>
                 </div>
             </div>
-
-            <nav class="flex gap-2 overflow-x-auto border-t border-slate-100 px-4 py-3 lg:hidden">
-                <a href="{{ route('dashboard') }}" class="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold {{ request()->routeIs('dashboard') ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-100' }}">Dashboard</a>
-                @if (config('events.enabled'))
-                    <a href="{{ route('public.gallery.index') }}" class="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100">Galeri Publik</a>
-                @endif
-                @can('users.view')
-                    <a href="{{ route('admin.accounts.index') }}" class="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold {{ request()->routeIs('admin.accounts.*') ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-100' }}">Manajemen Akun</a>
-                    @can('users.create')
-                        <a href="{{ route('admin.accounts.import') }}" class="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold {{ request()->routeIs('admin.accounts.import') ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-100' }}">Import Akun</a>
-                    @endcan
-                @endcan
-                @if (config('events.enabled') && (auth()->user()->can('events.create') || auth()->user()->hasAnyRole(['teacher', 'student'])))
-                    <a href="{{ route('events.index') }}" class="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold {{ request()->routeIs('events.*') ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-100' }}">Kegiatan</a>
-                @endif
-                <a href="{{ route('profile.edit') }}" class="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold {{ request()->routeIs('profile.*') ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-100' }}">Profil Saya</a>
-                <form method="POST" action="{{ route('logout') }}" class="shrink-0">
-                    @csrf
-                    <button type="submit" class="rounded-lg px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50">Keluar</button>
-                </form>
-            </nav>
         </header>
 
-        <main class="mx-auto w-full min-w-0 max-w-screen-2xl space-y-7 px-4 py-7 sm:px-6 lg:px-8 lg:py-9">
+        <main class="mx-auto w-full min-w-0 max-w-screen-2xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
             @if (session('status'))
-                <div role="status" class="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm text-emerald-800">
-                    <span class="font-bold">Berhasil</span>
+                <div role="status" class="mb-6 flex items-start gap-2 rounded-lg border border-[#DCE7DD] bg-[#F3F7F2] px-4 py-3 text-sm text-[#1F5C3D]">
+                    <span class="font-semibold">Berhasil.</span>
                     <span>{{ session('status') }}</span>
                 </div>
             @endif
 
             @if ($errors->any())
-                <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-800">
+                <div role="alert" class="mb-6 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
                     <p class="font-semibold">Periksa kembali data yang dimasukkan.</p>
                     <ul class="mt-2 list-inside list-disc space-y-1">
                         @foreach ($errors->all() as $error)
@@ -186,8 +358,8 @@
 
             @yield('content')
 
-            <footer class="border-t border-slate-200 pt-5 text-center text-xs text-slate-400">
-                Galeri Sekolah · SMKN 1 Krangkeng
+            <footer class="mt-10 border-t border-[#E7E8E2] pt-4 text-center text-[10px] tracking-wide text-[#9A9E97]">
+                GALERI SEKOLAH · SMKN 1 KRANGKENG
             </footer>
         </main>
     </div>

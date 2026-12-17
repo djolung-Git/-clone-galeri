@@ -1,118 +1,166 @@
 @extends('layouts.app')
 
 @section('page-title', 'Dashboard')
-@section('page-kicker', 'SMKN 1 Krangkeng')
-@section('page-description', 'Ringkasan akun dan akses Galeri Sekolah.')
+@section('page-kicker', 'Workspace')
+@section('page-description', 'Area kerja akun Galeri Sekolah.')
 
 @section('content')
+@php
+    $dashboardRoles = $user->getRoleNames()->map(
+        fn ($role) => \Illuminate\Support\Str::headline($role)
+    );
+    $canSeeEvents = config('events.enabled')
+        && ($user->can('events.create') || $user->hasAnyRole(['teacher', 'student']));
+@endphp
+
 <div class="space-y-7">
-    <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-800 via-blue-700 to-indigo-800 p-6 text-white shadow-sm sm:p-8">
-        <div class="relative z-10 max-w-2xl">
-            <p class="text-sm font-medium text-blue-100">Selamat datang kembali,</p>
-            <h2 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{{ $user->name }}</h2>
-            <p class="mt-2 max-w-xl text-sm leading-6 text-blue-100">
-                Anda masuk ke ruang kerja Galeri Sekolah. Gunakan menu yang tersedia sesuai hak akses akun.
-            </p>
-            <div class="mt-5 flex flex-wrap items-center gap-2">
-                <span class="rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-inset ring-white/20">
-                    {{ $user->username }}
-                </span>
-                <span class="rounded-full bg-emerald-400/15 px-3 py-1.5 text-xs font-semibold text-emerald-50 ring-1 ring-inset ring-emerald-200/30">
-                    {{ ucfirst($user->account_status) }}
-                </span>
+    <section class="border-b border-[#D9DFDA] pb-5">
+        <p class="text-xs font-medium text-[#1F5C3D]">Selamat datang kembali,</p>
+        <div class="mt-1 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+                <h2 class="inline-block border-b-2 border-[#F4C84A] pb-1 text-[26px] font-semibold leading-tight tracking-tight text-[#303832]">{{ $user->name }}</h2>
+                <p class="mt-2 text-sm text-[#777A70]">Pilih ruang kerja yang ingin Anda buka.</p>
+            </div>
+            <div class="text-xs text-[#7A827B]">
+                <span class="inline-flex items-center rounded-full bg-[#E7F4ED] px-2.5 py-1 font-semibold text-[#1F5C3D]">{{ $user->account_status === 'active' ? 'Akun aktif' : \Illuminate\Support\Str::headline($user->account_status) }}</span>
+                <span class="mx-1.5 text-[#D4D0C7]">·</span>
+                <span>{{ '@'.$user->username }}</span>
             </div>
         </div>
-        <div class="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full border-[28px] border-white/10"></div>
-        <div class="pointer-events-none absolute -bottom-32 right-28 h-64 w-64 rounded-full border-[28px] border-white/10"></div>
     </section>
 
-    @php
-        $dashboardRoles = $user->getRoleNames()->map(
-            fn ($role) => \Illuminate\Support\Str::headline($role)
-        );
-    @endphp
+
+    @if ($accountStats !== null || $albumCount !== null)
+        <section aria-labelledby="dashboard-summary-heading">
+            <div class="mb-4">
+                <h3 id="dashboard-summary-heading" class="text-sm font-semibold text-[#303832]"><span class="mr-2 inline-block h-3 w-1 rounded-full bg-[#F4C84A] align-middle"></span>Ringkasan</h3>
+                <p class="mt-1 text-xs text-[#858D86]">Data akun dan album di Galeri Sekolah.</p>
+            </div>
+
+            <div class="grid items-stretch gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                @if ($accountStats !== null)
+                    <a href="{{ route('admin.accounts.index', ['status' => 'active']) }}"
+                       class="group flex min-h-[142px] flex-col rounded-xl border border-[#E4E8E3] border-t-[3px] border-t-[#1F5C3D] bg-white px-5 py-4 transition-colors hover:border-[#B9CEBF] hover:shadow-[0_5px_18px_rgba(31,92,61,0.06)]">
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-xs font-medium text-[#6F786F]">Akun aktif</span>
+                            <span class="h-2 w-2 rounded-full bg-[#1F5C3D]" aria-hidden="true"></span>
+                        </div>
+                        <div class="mt-auto pt-4">
+                            <p class="text-3xl font-semibold tracking-tight tabular-nums text-[#1F5C3D]">{{ number_format($accountStats['active']) }}</p>
+                            <p class="mt-1 text-xs leading-5 text-[#858D86]">Akun yang sudah dapat digunakan</p>
+                        </div>
+                    </a>
+
+                    <a href="{{ route('admin.accounts.index', ['status' => 'pending']) }}"
+                       class="group flex min-h-[142px] flex-col rounded-xl border border-[#E4E8E3] border-t-[3px] border-t-[#F4C84A] bg-white px-5 py-4 transition-colors hover:border-[#D9C98C] hover:shadow-[0_5px_18px_rgba(201,154,27,0.08)]">
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-xs font-medium text-[#6F786F]">Menunggu aktivasi</span>
+                            <span class="h-2 w-2 rounded-full bg-[#F4C84A]" aria-hidden="true"></span>
+                        </div>
+                        <div class="mt-auto pt-4">
+                            <p class="text-3xl font-semibold tracking-tight tabular-nums text-[#303832]">{{ number_format($accountStats['pending']) }}</p>
+                            <p class="mt-1 text-xs leading-5 text-[#858D86]">Akun yang belum aktif</p>
+                        </div>
+                    </a>
+                @endif
+
+                @if ($albumCount !== null)
+                    <div class="flex min-h-[142px] flex-col rounded-xl border border-[#E4E8E3] border-t-[3px] border-t-[#A6A6A8] bg-white px-5 py-4">
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-xs font-medium text-[#6F786F]">{{ $canViewAllEvents ? 'Total album dibuat' : 'Album kegiatan saya' }}</span>
+                            <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FFF5D5] text-[#8E6B0B]">
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                                    <rect x="3" y="3" width="18" height="18" rx="2"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m3 16 5-5 4 4 3-3 6 6"/>
+                                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="mt-auto pt-4">
+                            <p class="text-3xl font-semibold tracking-tight tabular-nums text-[#1F5C3D]">{{ number_format($albumCount) }}</p>
+                            <p class="mt-1 text-xs leading-5 text-[#858D86]">{{ $canViewAllEvents ? 'Album yang sudah tercatat di sekolah' : 'Album pada kegiatan yang ditugaskan kepada Anda' }}</p>
+                        </div>
+                    </div>
+                @endif
+            </div>
+        </section>
+    @endif
 
     <section>
-        <div class="mb-3">
-            <h2 class="text-sm font-bold text-slate-800">Informasi akun</h2>
-            <p class="mt-1 text-xs text-slate-500">Informasi yang melekat pada akun Anda.</p>
+        <div class="mb-4">
+            <h3 class="text-sm font-semibold text-[#34372F]"><span class="mr-2 inline-block h-3 w-1 rounded-full bg-[#1F5C3D] align-middle"></span>Ruang kerja</h3>
+            <p class="mt-1 text-xs text-[#7B7D73]">Menu ditampilkan sesuai hak akses akun Anda.</p>
         </div>
 
-        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <p class="text-sm font-medium text-slate-500">Username</p>
-                <p class="mt-3 break-all text-xl font-bold text-slate-900">{{ $user->username }}</p>
-                <p class="mt-1 text-xs text-slate-400">Identitas untuk masuk ke aplikasi</p>
-            </article>
+        <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            @if ($canSeeEvents)
+                <a href="{{ route('events.index') }}"
+                   class="group flex min-h-[174px] flex-col rounded-xl border border-[#DCE3DD] border-t-[3px] border-t-[#1F5C3D] bg-white p-5 transition-colors hover:border-[#B9CEBF]">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-semibold uppercase tracking-[.14em] text-[#1F5C3D]">Dokumentasi</span>
+                        <svg class="h-[18px] w-[18px] text-[#66816D] transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                    </div>
+                    <h4 class="mt-5 text-[15px] font-semibold text-[#343B35]">Kegiatan sekolah</h4>
+                    <p class="mt-1.5 max-w-[32ch] text-xs leading-5 text-[#818981]">Buka kegiatan yang Anda kelola atau yang ditugaskan kepada akun Anda.</p>
+                    <span class="mt-auto pt-5 text-xs font-medium text-[#1F5C3D]">Lihat kegiatan</span>
+                </a>
+            @endif
 
-            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <p class="text-sm font-medium text-slate-500">Status akun</p>
-                <div class="mt-3 flex items-center gap-2">
-                    <span class="h-2.5 w-2.5 rounded-full {{ $user->account_status === 'active' ? 'bg-emerald-500' : 'bg-amber-500' }}"></span>
-                    <p class="text-xl font-bold text-slate-900">{{ ucfirst($user->account_status) }}</p>
-                </div>
-                <p class="mt-1 text-xs text-slate-400">Status akses pengguna</p>
-            </article>
-
-            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:col-span-2 xl:col-span-1">
-                <p class="text-sm font-medium text-slate-500">Peran pengguna</p>
-                <div class="mt-3 flex flex-wrap gap-1.5">
-                    @forelse ($dashboardRoles as $role)
-                        <span class="rounded-lg bg-blue-50 px-2.5 py-1.5 text-sm font-semibold text-blue-700">{{ $role }}</span>
-                    @empty
-                        <span class="text-sm text-slate-400">Belum ada role</span>
-                    @endforelse
-                </div>
-                <p class="mt-1 text-xs text-slate-400">Menentukan menu dan kewenangan</p>
-            </article>
-        </div>
-    </section>
-
-    <section>
-        <div class="mb-3">
-            <h2 class="text-sm font-bold text-slate-800">Akses cepat</h2>
-            <p class="mt-1 text-xs text-slate-500">Buka area kerja sesuai kewenangan akun.</p>
-        </div>
-
-        <div class="grid gap-4 md:grid-cols-2">
             @can('users.view')
                 <a href="{{ route('admin.accounts.index') }}"
-                   class="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md">
-                    <div class="flex items-start justify-between gap-4">
-                        <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
-                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                                <circle cx="10" cy="7" r="4"/>
-                                <path stroke-linecap="round" d="M20 8v6m-3-3h6"/>
-                            </svg>
-                        </span>
-                        <span class="text-slate-300 transition group-hover:translate-x-1 group-hover:text-blue-700">→</span>
+                   class="group flex min-h-[174px] flex-col rounded-xl border border-[#E0E3E1] border-t-[3px] border-t-[#A6A6A8] bg-white p-5 transition-colors hover:border-[#B9CEBF]">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-semibold uppercase tracking-[.14em] text-[#747A76]">Administrasi</span>
+                        <svg class="h-[18px] w-[18px] text-[#7A8B7D] transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
                     </div>
-                    <h3 class="mt-5 text-base font-bold text-slate-900">Manajemen Akun</h3>
-                    <p class="mt-2 text-sm leading-6 text-slate-500">
-                        Kelola akun pengguna, aktivasi, serta verifikasi identitas guru dan siswa.
-                    </p>
-                    <p class="mt-4 text-sm font-semibold text-blue-700">Buka Manajemen Akun</p>
+                    <h4 class="mt-5 text-[15px] font-semibold text-[#343B35]">Manajemen akun</h4>
+                    <p class="mt-1.5 max-w-[32ch] text-xs leading-5 text-[#818981]">Kelola akun pengguna, aktivasi, dan verifikasi identitas.</p>
+                    <span class="mt-auto pt-5 text-xs font-medium text-[#1F5C3D]">Kelola akun</span>
                 </a>
             @endcan
 
             <a href="{{ route('profile.edit') }}"
-               class="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md">
-                <div class="flex items-start justify-between gap-4">
-                    <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50 text-violet-700">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                            <circle cx="12" cy="8" r="4"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 21a8 8 0 0 1 16 0"/>
-                        </svg>
-                    </span>
-                    <span class="text-slate-300 transition group-hover:translate-x-1 group-hover:text-blue-700">→</span>
+               class="group flex min-h-[174px] flex-col rounded-xl border border-[#E0E3E1] border-t-[3px] border-t-[#A6A6A8] bg-white p-5 transition-colors hover:border-[#B9CEBF]">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-semibold uppercase tracking-[.14em] text-[#929A92]">Akun</span>
+                    <svg class="h-[18px] w-[18px] text-[#7A8B7D] transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
                 </div>
-                <h3 class="mt-5 text-base font-bold text-slate-900">Profil Saya</h3>
-                <p class="mt-2 text-sm leading-6 text-slate-500">
-                    Lihat identitas akun dan perbarui nama profil.
-                </p>
-                <p class="mt-4 text-sm font-semibold text-blue-700">Buka Profil</p>
+                <h4 class="mt-5 text-[15px] font-semibold text-[#343B35]">Profil saya</h4>
+                <p class="mt-1.5 max-w-[32ch] text-xs leading-5 text-[#818981]">Periksa dan perbarui informasi profil akun Anda.</p>
+                <span class="mt-auto pt-5 text-xs font-medium text-[#1F5C3D]">Buka profil</span>
             </a>
+
+            @if (config('events.enabled'))
+                <a href="{{ route('public.gallery.index') }}"
+                   class="group flex min-h-[174px] flex-col rounded-xl border border-[#E4E8E3] border-t-[3px] border-t-[#F4C84A] bg-white p-5 transition-colors hover:border-[#D9C98C]">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-semibold uppercase tracking-[.14em] text-[#9A7411]">Publik</span>
+                        <svg class="h-[18px] w-[18px] text-[#7A8B7D] transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                    </div>
+                    <h4 class="mt-5 text-[15px] font-semibold text-[#343B35]">Galeri publik</h4>
+                    <p class="mt-1.5 max-w-[32ch] text-xs leading-5 text-[#818981]">Lihat dokumentasi kegiatan yang sudah diterbitkan untuk pengunjung.</p>
+                    <span class="mt-auto pt-5 text-xs font-medium text-[#1F5C3D]">Lihat galeri</span>
+                </a>
+            @endif
+        </div>
+    </section>
+
+    <section class="rounded-xl border border-[#E0E3E1] border-l-[3px] border-l-[#A6A6A8] bg-white px-5 py-4">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h3 class="text-xs font-semibold text-[#45483D]">Informasi akun</h3>
+                <p class="mt-1 text-[11px] text-[#858D86]">Identitas dan peran yang terhubung dengan akun ini.</p>
+            </div>
+            <dl class="grid gap-x-8 gap-y-3 sm:grid-cols-2">
+                <div>
+                    <dt class="text-[10px] uppercase tracking-[.1em] text-[#929286]">Username</dt>
+                    <dd class="mt-1 text-xs font-medium text-[#4C4E43]">{{ $user->username }}</dd>
+                </div>
+                <div>
+                    <dt class="text-[10px] uppercase tracking-[.1em] text-[#9AA199]">Peran</dt>
+                    <dd class="mt-1 text-xs font-medium text-[#4B544C]">{{ $dashboardRoles->implode(', ') ?: 'Belum ada role' }}</dd>
+                </div>
+            </dl>
         </div>
     </section>
 </div>

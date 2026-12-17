@@ -15,14 +15,31 @@ use Spatie\Permission\Models\Role;
 
 class BootstrapSuperAdmin extends Command
 {
-    protected $signature = 'account:bootstrap-super-admin';
+    protected $signature = 'account:bootstrap-super-admin {--local-preview : Target only the isolated local preview database}';
 
     protected $description = 'Create the initial super administrator securely';
 
     public function handle(): int
     {
-        if (function_exists('posix_geteuid') && posix_geteuid() !== 0) {
-            $this->error('Command harus dijalankan melalui runner root.');
+        $localPreview = (bool) $this->option('local-preview');
+
+        if ($localPreview) {
+            $operator = function_exists('posix_geteuid')
+                ? posix_getpwuid(posix_geteuid())
+                : false;
+
+            if (
+                ! is_array($operator)
+                || ($operator['name'] ?? null) !== 'ghrunner'
+            ) {
+                $this->error(
+                    'Mode local preview harus dijalankan sebagai user Linux ghrunner.'
+                );
+
+                return self::FAILURE;
+            }
+        } elseif (function_exists('posix_geteuid') && posix_geteuid() !== 0) {
+            $this->error('Mode produksi harus dijalankan melalui runner root.');
             return self::FAILURE;
         }
 
@@ -44,12 +61,24 @@ class BootstrapSuperAdmin extends Command
                     current_database() AS database'
         );
 
-        if (
-            $identity->session_user !== 'galeri_migrator'
-            || $identity->current_user !== 'galeri_owner'
-            || $identity->database !== 'galeri_sekolah'
-        ) {
-            $this->error('Identitas koneksi database tidak sesuai.');
+        if ($localPreview) {
+            $validTarget = app()->environment('local')
+                && $identity->session_user === 'galeri_local_admin'
+                && $identity->current_user === 'galeri_local_admin'
+                && $identity->database === 'galeri_sekolah_local';
+        } else {
+            $validTarget = $identity->session_user === 'galeri_migrator'
+                && $identity->current_user === 'galeri_owner'
+                && $identity->database === 'galeri_sekolah';
+        }
+
+        if (! $validTarget) {
+            $this->error(
+                $localPreview
+                    ? 'Target local preview tidak cocok. Wajib APP_ENV=local, session_user/current_user=galeri_local_admin, database=galeri_sekolah_local.'
+                    : 'Identitas koneksi database produksi tidak sesuai.'
+            );
+
             return self::FAILURE;
         }
 

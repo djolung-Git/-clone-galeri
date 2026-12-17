@@ -39,7 +39,7 @@ Rust tidak digunakan pada tahap awal. Pemrosesan gambar/video dikerjakan oleh li
 
 ## Status proyek
 
-**Tahap: dokumentasi fondasi / blueprint.** Server masih dalam proses instalasi. Belum ada deployment, bucket R2, kredensial, atau aplikasi produksi yang dibuat.
+**Tahap: pengembangan aplikasi dan local preview.** Build, migrasi, PostgreSQL dan web service persisten berhasil diverifikasi lintas-job melalui GitHub Actions. Koneksi database dan HTTP status 200 pada loopback serta IP LAN server (`10.22.22.17:8080`) berhasil. Akses langsung dari browser laptop masih perlu diuji. Ini belum merupakan deployment produksi; domain, Cloudflare Tunnel, dan bucket R2 belum disiapkan.
 
 ## Dokumentasi
 
@@ -49,6 +49,8 @@ Rust tidak digunakan pada tahap awal. Pemrosesan gambar/video dikerjakan oleh li
 - [Roadmap](docs/00-governance/ROADMAP.md)
 - [Debian 13 Server Baseline](docs/03-server/DEBIAN-13-BASELINE.md)
 - [Server Installation Plan](docs/03-server/INSTALLATION-PLAN.md)
+- [Local Preview Deployment Report (2026-12-17)](docs/03-server/LOCAL-PREVIEW-DEPLOYMENT-2026-12-17.md)
+- [Local Preview Super Admin Bootstrap](docs/04-application/SUPER-ADMIN-BOOTSTRAP-LOCAL-PREVIEW.md)
 - [Production Readiness Checklist](docs/03-server/PRODUCTION-READINESS-CHECKLIST.md)
 - [Read-only Server Preflight Script](scripts/server-preflight.sh)
 - [Debian 13 Runtime Installer](scripts/install-runtime-packages.sh)
