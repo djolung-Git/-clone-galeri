@@ -40,39 +40,7 @@
 </head>
 <body class="min-h-screen text-slate-800 antialiased">
     <div class="flex min-h-screen flex-col">
-        <header id="public-site-header" class="sticky top-0 z-30 border-b border-[color:var(--smkn-gold)]/25 bg-[color:var(--smkn-kretek-deep)]/97 backdrop-blur-xl">
-            <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-                <a href="{{ route('home') }}" class="group flex min-w-0 items-center gap-3">
-                    <img src="{{ asset('images/crest-smkn1-krangkeng.webp') }}" alt="Lambang SMKN 1 Krangkeng" width="48" height="52" decoding="async" class="h-12 w-12 shrink-0 object-contain transition group-hover:-rotate-3">
-                    <span class="min-w-0">
-                        <span class="block truncate text-sm font-extrabold tracking-[0.1em] text-white">GALERI SEKOLAH</span>
-                        <span class="mt-0.5 block truncate text-xs font-medium text-[color:var(--smkn-gold)]">SMKN 1 Krangkeng</span>
-                    </span>
-                </a>
-
-                <nav class="flex shrink-0 items-center gap-1 sm:gap-2" aria-label="Navigasi utama">
-                    <a href="{{ route('home') }}" class="nav-link hidden rounded-full px-4 py-2.5 text-sm font-semibold text-white/90 transition hover:text-white sm:inline-block">Beranda</a>
-                    <a href="{{ route('public.gallery.index') }}"
-                       @if (request()->routeIs('public.gallery.*')) aria-current="page" @endif
-                       class="nav-link rounded-full px-4 py-2.5 text-sm font-semibold transition {{ request()->routeIs('public.gallery.*') ? 'text-[color:var(--smkn-gold)]' : 'text-white/90 hover:text-white' }}">
-                        Galeri
-                    </a>
-
-                    {{-- Tombol masuk: icon saja --}}
-                    @auth
-                        <a href="{{ route('dashboard') }}" title="Dashboard" aria-label="Dashboard"
-                           class="ml-1 flex h-11 w-11 items-center justify-center rounded-full bg-[color:var(--smkn-gold)] text-[color:var(--smkn-kretek-deep)] shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
-                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-                        </a>
-                    @else
-                        <a href="{{ Route::has('login') ? route('login') : route('dashboard') }}" title="Masuk" aria-label="Masuk"
-                           class="ml-1 flex h-11 w-11 items-center justify-center rounded-full bg-[color:var(--smkn-gold)] text-[color:var(--smkn-kretek-deep)] shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
-                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h3a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-3"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
-                        </a>
-                    @endauth
-                </nav>
-            </div>
-        </header>
+        @include('components.public-navbar')
 
         <main class="mx-auto w-full max-w-7xl flex-1 space-y-10 px-4 py-7 sm:px-6 sm:py-10 lg:px-8">
             @if (session('status'))

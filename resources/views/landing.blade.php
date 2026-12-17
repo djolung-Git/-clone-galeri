@@ -26,14 +26,10 @@
         .font-display { letter-spacing: -0.03em; }
         .font-script { font-family: 'Dancing Script', 'Brush Script MT', cursive; letter-spacing: 0; text-shadow: 0 4px 24px rgba(0, 0, 0, .35); }
 
-        /* Navbar: transparan di atas hero, jadi kaca hijau setelah scroll */
-        #site-header { transition: background-color .3s ease, box-shadow .3s ease; }
-        #site-header .nav-inner { transition: padding .3s ease; }
-        #site-header[data-scrolled="true"] { background: rgba(13, 43, 29, .88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 8px 30px -12px rgba(0, 0, 0, .5); }
-        #site-header[data-scrolled="true"] .nav-inner { padding-top: .6rem; padding-bottom: .6rem; }
+        /* Penanda aktif navbar publik bersama di semua halaman. */
         .nav-link { position: relative; }
         .nav-link::after { content: ''; position: absolute; left: 1rem; right: 1rem; bottom: .3rem; height: 2px; background: var(--smkn-gold); transform: scaleX(0); transform-origin: left; transition: transform .25s ease; }
-        .nav-link:hover::after { transform: scaleX(1); }
+        .nav-link:hover::after, .nav-link[aria-current="page"]::after { transform: scaleX(1); }
 
         /* Carousel album: desktop = tumpukan fade, mobile/tablet = scroll snap */
         .gallery-slide { transition: opacity .6s ease, transform .6s ease; }
@@ -54,45 +50,12 @@
         }
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto; }
-            .gallery-slide, #site-header, #site-header .nav-inner, .nav-link::after { transition: none; }
+            .gallery-slide, .nav-link::after { transition: none; }
         }
     </style>
 </head>
 <body class="min-h-screen text-slate-900 antialiased">
-    <!-- Navbar -->
-    <header id="site-header" data-scrolled="false" class="fixed top-0 z-50 w-full">
-        <div class="nav-inner mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
-            <a href="{{ route('home') }}" class="group flex min-w-0 items-center gap-3">
-                <img src="{{ asset('images/crest-smkn1-krangkeng.webp') }}" alt="Lambang SMKN 1 Krangkeng" width="48" height="52" decoding="async" class="h-12 w-12 shrink-0 object-contain">
-                <span class="min-w-0">
-                    <span class="block truncate text-sm font-extrabold tracking-[0.1em] text-white">GALERI SEKOLAH</span>
-                    <span class="mt-0.5 block truncate text-xs font-medium text-[color:var(--smkn-gold)]">SMKN 1 Krangkeng</span>
-                </span>
-            </a>
-
-            <nav class="flex shrink-0 items-center gap-1 sm:gap-2" aria-label="Navigasi utama">
-                <a href="{{ route('home') }}" class="nav-link hidden rounded-full px-4 py-2.5 text-sm font-semibold text-white/90 transition hover:text-white md:inline-block">Beranda</a>
-                @if (config('events.enabled'))
-                    <a href="{{ route('public.gallery.index') }}" class="nav-link hidden rounded-full px-4 py-2.5 text-sm font-semibold text-white/90 transition hover:text-white sm:inline-block">Galeri</a>
-                @endif
-                <a href="#kegiatan" class="nav-link hidden rounded-full px-4 py-2.5 text-sm font-semibold text-white/90 transition hover:text-white md:inline-block">Kegiatan</a>
-                <a href="#tentang" class="nav-link hidden rounded-full px-4 py-2.5 text-sm font-semibold text-white/90 transition hover:text-white md:inline-block">Tentang</a>
-
-                {{-- Tombol masuk: icon saja --}}
-                @auth
-                    <a href="{{ route('dashboard') }}" title="Dashboard" aria-label="Dashboard"
-                       class="ml-1 flex h-11 w-11 items-center justify-center rounded-full bg-[color:var(--smkn-gold)] text-[color:var(--smkn-kretek-deep)] shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-                    </a>
-                @else
-                    <a href="{{ route('dashboard') }}" title="Masuk" aria-label="Masuk"
-                       class="ml-1 flex h-11 w-11 items-center justify-center rounded-full bg-[color:var(--smkn-gold)] text-[color:var(--smkn-kretek-deep)] shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h3a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-3"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
-                    </a>
-                @endauth
-            </nav>
-        </div>
-    </header>
+    @include('components.public-navbar')
 
     <main>
         <!-- Hero -->
@@ -303,12 +266,6 @@
     <script>
     (function () {
         'use strict';
-
-        // Navbar berubah setelah scroll
-        const header = document.getElementById('site-header');
-        const onScroll = () => header.setAttribute('data-scrolled', window.scrollY > 24 ? 'true' : 'false');
-        onScroll();
-        window.addEventListener('scroll', onScroll, { passive: true });
 
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const container = document.getElementById('album-carousel');
