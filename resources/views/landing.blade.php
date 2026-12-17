@@ -32,9 +32,9 @@
         .nav-link:hover::after, .nav-link[aria-current="page"]::after { transform: scaleX(1); }
 
         /* ===== Hero "timed cards opening" ===== */
-        .hero { --cw: 6.75rem; --ch: 9.5rem; --gap: .7rem; --interval: 6000ms; min-height: calc(100svh - 7.25rem); }
-        @media (min-width: 640px) { .hero { --cw: 8.5rem; --ch: 12rem; --gap: .85rem; min-height: calc(100svh - 4.5rem); } }
-        @media (min-width: 1024px) { .hero { --cw: 10.5rem; --ch: 14.5rem; --gap: 1rem; min-height: max(640px, calc(100svh - 4.5rem)); } }
+        .hero { --cw: 9rem; --ch: 12.75rem; --gap: .75rem; --interval: 5000ms; min-height: calc(100svh - 7.25rem); }
+        @media (min-width: 640px) { .hero { --cw: 12rem; --ch: 16.5rem; --gap: .9rem; min-height: calc(100svh - 4.5rem); } }
+        @media (min-width: 1024px) { .hero { --cw: 14rem; --ch: 19.5rem; --gap: 1.1rem; min-height: max(680px, calc(100svh - 4.5rem)); } }
         .font-condensed { font-family: 'Bebas Neue', 'Oswald', 'Arial Narrow', Impact, sans-serif; }
 
         .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.07); transition: opacity .9s ease, transform 7s ease-out; }
@@ -52,7 +52,7 @@
         .hero-title { font-size: clamp(3.1rem, 7.2vw, 6.75rem); line-height: .92; letter-spacing: .012em; text-transform: uppercase; text-shadow: 0 6px 32px rgba(0, 0, 0, .45); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 
         .hero-cards { position: relative; height: var(--ch); }
-        .hero-card { position: absolute; left: 0; top: 0; width: var(--cw); height: var(--ch); padding: 0; border: 1px solid rgba(255, 255, 255, .22); border-radius: 1rem; overflow: hidden; cursor: pointer; text-align: left; color: #fff; background: var(--smkn-kretek-deep); box-shadow: 0 18px 40px -14px rgba(0, 0, 0, .6); transform: translateX(calc(var(--slot) * (var(--cw) + var(--gap)))); transition: transform .8s cubic-bezier(.2, .8, .2, 1), opacity .5s ease, border-color .25s ease; }
+        .hero-card { position: absolute; left: 0; top: 0; width: var(--cw); height: var(--ch); padding: 0; border: 1px solid rgba(255, 255, 255, .22); border-radius: 1.15rem; overflow: hidden; cursor: pointer; text-align: left; color: #fff; background: var(--smkn-kretek-deep); box-shadow: 0 18px 40px -14px rgba(0, 0, 0, .6); transform: translateX(calc(var(--slot) * (var(--cw) + var(--gap)))); transition: transform .8s cubic-bezier(.2, .8, .2, 1), opacity .5s ease, border-color .25s ease; }
         .hero-card:hover { border-color: var(--smkn-gold); }
         .hero-card:focus-visible { outline: 2px solid var(--smkn-gold); outline-offset: 3px; }
         .hero-card.is-current { opacity: 0; pointer-events: none; }
@@ -154,9 +154,9 @@
                                         aria-label="Tampilkan album {{ $album->title }}">
                                     <img src="{{ route('public.gallery.media.file', [$album->event, $album, $album->media->first(), 'thumbnail']) }}" alt="" loading="lazy" draggable="false">
                                     <span class="absolute inset-0 bg-gradient-to-t from-[color:var(--smkn-kretek-deep)]/95 via-[color:var(--smkn-kretek-deep)]/25 to-transparent"></span>
-                                    <span class="absolute inset-x-3 bottom-3">
-                                        <span class="block truncate text-[9px] font-semibold uppercase tracking-[0.14em] text-[color:var(--smkn-gold)]">{{ $album->event->title }}</span>
-                                        <span class="font-condensed mt-1 line-clamp-2 block text-lg leading-[1.02] tracking-wide text-white sm:text-xl">{{ $album->title }}</span>
+                                    <span class="absolute inset-x-4 bottom-4">
+                                        <span class="block truncate text-[10px] font-semibold uppercase tracking-[0.14em] text-[color:var(--smkn-gold)] sm:text-[11px]">{{ $album->event->title }}</span>
+                                        <span class="font-condensed mt-1 line-clamp-3 block text-xl leading-[1.02] tracking-wide text-white sm:text-2xl lg:text-[1.7rem]">{{ $album->title }}</span>
                                     </span>
                                 </button>
                             @endforeach
@@ -377,7 +377,7 @@
             const opener = document.createElement('div');
             opener.className = 'hero-opener';
             opener.style.backgroundImage = 'url("' + card.querySelector('img').currentSrc + '")';
-            const from = { left: cr.left - hr.left + 'px', top: cr.top - hr.top + 'px', width: cr.width + 'px', height: cr.height + 'px', borderRadius: '16px' };
+            const from = { left: cr.left - hr.left + 'px', top: cr.top - hr.top + 'px', width: cr.width + 'px', height: cr.height + 'px', borderRadius: '18px' };
             const to = { left: '0px', top: '0px', width: hr.width + 'px', height: hr.height + 'px', borderRadius: '0px' };
             Object.assign(opener.style, from);
             hero.appendChild(opener);
