@@ -97,56 +97,43 @@
 </section>
 
 <div id="public-gallery-lightbox"
-     class="fixed inset-0 z-[100] hidden items-center justify-center bg-[color:var(--smkn-kretek-deep)]/95 p-3 backdrop-blur-md sm:p-6"
-     role="dialog"
-     aria-modal="true"
-     aria-label="Pratinjau foto"
-     aria-hidden="true"
-     hidden>
-    <button type="button"
-            data-gallery-backdrop
-            class="absolute inset-0 h-full w-full cursor-default"
-            aria-label="Tutup pratinjau foto"></button>
-
-    <div class="relative z-10 flex max-h-full w-full max-w-7xl flex-col">
-        <div class="mb-3 flex items-center justify-between gap-4 border-b border-white/15 pb-3 text-white sm:mb-4">
-            <div class="min-w-0">
-                <p class="text-[9px] font-extrabold uppercase tracking-[.18em] text-[color:var(--smkn-gold)]">Pratinjau foto</p>
-                <p class="mt-1 truncate text-xs font-semibold text-white/75">{{ $album->title }}</p>
+     class="fixed inset-0 z-[100] hidden items-center justify-center bg-[#071b12]/[.98] p-0 backdrop-blur-xl"
+     role="dialog" aria-modal="true" aria-label="Pratinjau foto" aria-hidden="true" hidden>
+    <button type="button" data-gallery-backdrop class="absolute inset-0 h-full w-full cursor-default" aria-label="Tutup pratinjau foto"></button>
+    <div class="relative z-10 flex h-full max-h-full w-full max-w-[1600px] flex-col px-4 pb-4 pt-3 sm:px-7 sm:pb-6 sm:pt-5 lg:px-10">
+        <header class="relative flex shrink-0 items-center justify-between gap-4 border-b border-white/10 pb-3 sm:pb-4">
+            <div class="flex min-w-0 items-center gap-3">
+                <img src="{{ asset('images/crest-smkn1-krangkeng.webp') }}" alt="Lambang SMKN 1 Krangkeng" class="h-10 w-10 shrink-0 object-contain sm:h-12 sm:w-12">
+                <div class="min-w-0">
+                    <p class="truncate text-[10px] font-extrabold uppercase tracking-[.16em] text-white sm:text-xs">SMKN 1 Krangkeng</p>
+                    <p class="mt-1 truncate text-[9px] font-semibold tracking-[.12em] text-white/45 sm:text-[10px]">GALERI SEKOLAH <span class="mx-1 text-[#F4C84A]">/</span> DOKUMENTASI</p>
+                </div>
             </div>
-            <button type="button"
-                    data-gallery-close
-                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-2xl leading-none text-white transition hover:border-[color:var(--smkn-gold)] hover:bg-[color:var(--smkn-gold)] hover:text-[color:var(--smkn-kretek-deep)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                    aria-label="Tutup galeri">
-                <span aria-hidden="true">&times;</span>
-            </button>
+            <button type="button" data-gallery-close class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[.06] text-2xl leading-none text-white/80 transition duration-200 hover:border-[#F4C84A] hover:bg-[#F4C84A] hover:text-[#0D2B1D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4C84A] sm:h-11 sm:w-11" aria-label="Tutup galeri"><span aria-hidden="true">&times;</span></button>
+        </header>
+        <div class="flex min-h-0 flex-1 flex-col items-center justify-center py-4 sm:py-5">
+            <div class="mb-3 flex w-full max-w-6xl items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="text-[9px] font-extrabold uppercase tracking-[.18em] text-[#F4C84A]">Album dokumentasi</p>
+                    <p class="mt-1 truncate text-xs font-semibold text-white/75 sm:text-sm">{{ $album->title }}</p>
+                </div>
+                <span class="hidden shrink-0 border-l border-[#F4C84A]/70 pl-3 text-[9px] font-bold uppercase tracking-[.14em] text-white/45 sm:block">Momen sekolah, tersimpan di sini</span>
+            </div>
+            <div class="relative flex min-h-0 w-full flex-1 items-center justify-center">
+                <button type="button" data-gallery-prev class="absolute left-0 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#0D2B1D]/80 text-2xl leading-none text-white shadow-lg backdrop-blur-md transition duration-200 hover:border-[#F4C84A] hover:bg-[#F4C84A] hover:text-[#0D2B1D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4C84A] sm:left-3 sm:h-12 sm:w-12" aria-label="Foto sebelumnya"><span aria-hidden="true">‹</span></button>
+                <img data-gallery-image src="" alt="" class="max-h-full max-w-[calc(100vw-5.5rem)] select-none object-contain shadow-[0_24px_90px_rgba(0,0,0,.35)] sm:max-w-[calc(100vw-10rem)]" draggable="false">
+                <button type="button" data-gallery-next class="absolute right-0 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#0D2B1D]/80 text-2xl leading-none text-white shadow-lg backdrop-blur-md transition duration-200 hover:border-[#F4C84A] hover:bg-[#F4C84A] hover:text-[#0D2B1D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4C84A] sm:right-3 sm:h-12 sm:w-12" aria-label="Foto berikutnya"><span aria-hidden="true">›</span></button>
+            </div>
+            <div class="mt-4 flex w-full max-w-6xl items-center justify-between gap-4 border-t border-white/10 pt-3">
+                <div class="min-w-0 flex-1">
+                    <p class="text-[9px] font-extrabold uppercase tracking-[.16em] text-[#F4C84A]">Catatan dokumentasi</p>
+                    <p data-gallery-caption class="mt-1 truncate text-xs text-white/75 sm:text-sm"></p>
+                </div>
+                <div class="shrink-0 rounded-full border border-[#F4C84A]/35 bg-[#F4C84A]/[.08] px-3 py-2 text-[10px] font-extrabold tabular-nums tracking-[.12em] text-[#F4C84A]"><span data-gallery-counter></span></div>
+            </div>
         </div>
-
-        <div class="relative flex min-h-0 flex-1 items-center justify-center">
-            <button type="button"
-                    data-gallery-prev
-                    class="absolute left-1 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-[color:var(--smkn-kretek-deep)]/75 text-2xl leading-none text-white shadow-lg backdrop-blur transition hover:border-[color:var(--smkn-gold)] hover:bg-[color:var(--smkn-gold)] hover:text-[color:var(--smkn-kretek-deep)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:left-4 sm:h-12 sm:w-12"
-                    aria-label="Foto sebelumnya">
-                <span aria-hidden="true">‹</span>
-            </button>
-
-            <img data-gallery-image
-                 src=""
-                 alt=""
-                 class="max-h-[calc(100dvh-10rem)] max-w-[calc(100vw-2rem)] select-none object-contain sm:max-h-[calc(100dvh-11rem)] sm:max-w-[calc(100vw-8rem)]"
-                 draggable="false">
-
-            <button type="button"
-                    data-gallery-next
-                    class="absolute right-1 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-[color:var(--smkn-kretek-deep)]/75 text-2xl leading-none text-white shadow-lg backdrop-blur transition hover:border-[color:var(--smkn-gold)] hover:bg-[color:var(--smkn-gold)] hover:text-[color:var(--smkn-kretek-deep)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:right-4 sm:h-12 sm:w-12"
-                    aria-label="Foto berikutnya">
-                <span aria-hidden="true">›</span>
-            </button>
-        </div>
-
-        <div class="mt-3 flex items-center justify-between gap-4 border-t border-white/15 pt-3 text-white sm:mt-4">
-            <p data-gallery-caption class="min-w-0 flex-1 truncate text-xs text-white/75 sm:text-sm"></p>
-            <p data-gallery-counter class="shrink-0 text-xs font-bold tabular-nums text-[color:var(--smkn-gold)]"></p>
+        <div class="flex shrink-0 items-center justify-center border-t border-white/[.07] pt-3">
+            <span class="h-[2px] w-8 rounded-full bg-[#F4C84A]"></span><span class="mx-3 text-[9px] font-bold uppercase tracking-[.2em] text-white/30">SMKN 1 Krangkeng</span><span class="h-[2px] w-8 rounded-full bg-[#F4C84A]"></span>
         </div>
     </div>
 </div>
