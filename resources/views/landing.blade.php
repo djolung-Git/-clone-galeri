@@ -57,6 +57,15 @@
         .hero-title { font-size: clamp(3rem, 6vw, 6rem); line-height: .92; letter-spacing: .012em; text-transform: uppercase; text-shadow: 0 6px 32px rgba(0, 0, 0, .45); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 
         .hero-cards { position: relative; height: var(--ch); }
+
+        /* Album cards sit a little lower and closer to the right edge on desktop. */
+        .hero-album-stage { position: relative; }
+        @media (min-width: 768px) {
+            .hero-album-stage { transform: translate(1rem, 1.5rem); }
+        }
+        @media (min-width: 1280px) {
+            .hero-album-stage { transform: translate(1.5rem, 2rem); }
+        }
         .hero-card { position: absolute; left: 0; top: 0; width: var(--cw); height: var(--ch); padding: 0; border: 1px solid rgba(255, 255, 255, .22); border-radius: 1.25rem; overflow: hidden; cursor: pointer; text-align: left; color: #fff; background: var(--smkn-kretek-deep); box-shadow: 0 20px 44px -16px rgba(0, 0, 0, .65); transform: translate3d(calc(var(--slot) * (var(--cw) + var(--gap))), 0, 0); will-change: transform; transition: transform 1s var(--ease-out) calc((var(--slot) + 1) * 55ms), opacity .45s ease, border-color .25s ease; }
         .hero-card:hover { border-color: var(--smkn-gold); }
         .hero-card:focus-visible { outline: 2px solid var(--smkn-gold); outline-offset: 3px; }
@@ -150,7 +159,7 @@
                 </div>
 
                 @if (count($featuredAlbums) > 1)
-                    <div class="min-w-0">
+                    <div class="hero-album-stage min-w-0">
                         <div id="hero-cards" class="hero-cards" role="group" aria-label="Pilih album">
                             @foreach ($featuredAlbums as $index => $album)
                                 <button type="button" data-index="{{ $index }}"
