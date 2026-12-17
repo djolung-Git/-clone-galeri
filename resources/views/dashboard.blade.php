@@ -37,41 +37,49 @@
                 <p class="mt-1 text-xs text-[#858D86]">Data akun dan album di Galeri Sekolah.</p>
             </div>
 
-            <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <div class="grid items-stretch gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 @if ($accountStats !== null)
                     <a href="{{ route('admin.accounts.index', ['status' => 'active']) }}"
-                       class="group overflow-hidden rounded-xl border border-[#E4E8E3] border-t-[3px] border-t-[#1F5C3D] bg-white px-5 py-4 transition-colors hover:border-[#B9CEBF]">
+                       class="group flex min-h-[142px] flex-col rounded-xl border border-[#E4E8E3] border-t-[3px] border-t-[#1F5C3D] bg-white px-5 py-4 transition-colors hover:border-[#B9CEBF] hover:shadow-[0_5px_18px_rgba(31,92,61,0.06)]">
                         <div class="flex items-center justify-between gap-3">
                             <span class="text-xs font-medium text-[#6F786F]">Akun aktif</span>
                             <span class="h-2 w-2 rounded-full bg-[#1F5C3D]" aria-hidden="true"></span>
                         </div>
-                        <p class="mt-3 text-3xl font-semibold tracking-tight tabular-nums text-[#1F5C3D]">{{ number_format($accountStats['active']) }}</p>
-                        <p class="mt-1 text-xs text-[#858D86]">Akun yang sudah dapat digunakan</p>
+                        <div class="mt-auto pt-4">
+                            <p class="text-3xl font-semibold tracking-tight tabular-nums text-[#1F5C3D]">{{ number_format($accountStats['active']) }}</p>
+                            <p class="mt-1 text-xs leading-5 text-[#858D86]">Akun yang sudah dapat digunakan</p>
+                        </div>
                     </a>
 
                     <a href="{{ route('admin.accounts.index', ['status' => 'pending']) }}"
-                       class="group overflow-hidden rounded-xl border border-[#E4E8E3] border-t-[3px] border-t-[#F4C84A] bg-white px-5 py-4 transition-colors hover:border-[#D9C98C]">
+                       class="group flex min-h-[142px] flex-col rounded-xl border border-[#E4E8E3] border-t-[3px] border-t-[#F4C84A] bg-white px-5 py-4 transition-colors hover:border-[#D9C98C] hover:shadow-[0_5px_18px_rgba(201,154,27,0.08)]">
                         <div class="flex items-center justify-between gap-3">
                             <span class="text-xs font-medium text-[#6F786F]">Menunggu aktivasi</span>
                             <span class="h-2 w-2 rounded-full bg-[#F4C84A]" aria-hidden="true"></span>
                         </div>
-                        <p class="mt-3 text-3xl font-semibold tracking-tight tabular-nums text-[#3C433D]">{{ number_format($accountStats['pending']) }}</p>
-                        <p class="mt-1 text-xs text-[#858D86]">Akun yang belum aktif</p>
+                        <div class="mt-auto pt-4">
+                            <p class="text-3xl font-semibold tracking-tight tabular-nums text-[#303832]">{{ number_format($accountStats['pending']) }}</p>
+                            <p class="mt-1 text-xs leading-5 text-[#858D86]">Akun yang belum aktif</p>
+                        </div>
                     </a>
                 @endif
 
                 @if ($albumCount !== null)
-                    <div class="overflow-hidden rounded-xl border border-[#E4E8E3] border-t-[3px] border-t-[#A6A6A8] bg-white px-5 py-4>
+                    <div class="flex min-h-[142px] flex-col rounded-xl border border-[#E4E8E3] border-t-[3px] border-t-[#A6A6A8] bg-white px-5 py-4">
                         <div class="flex items-center justify-between gap-3">
                             <span class="text-xs font-medium text-[#6F786F]">{{ $canViewAllEvents ? 'Total album dibuat' : 'Album kegiatan saya' }}</span>
-                            <svg class="h-5 w-5 rounded-md bg-[#FFF5D5] p-1 text-[#8E6B0B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                                <rect x="3" y="3" width="18" height="18" rx="2"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" d="m3 16 5-5 4 4 3-3 6 6"/>
-                                <circle cx="8.5" cy="8.5" r="1.5"/>
-                            </svg>
+                            <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FFF5D5] text-[#8E6B0B]">
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                                    <rect x="3" y="3" width="18" height="18" rx="2"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m3 16 5-5 4 4 3-3 6 6"/>
+                                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                                </svg>
+                            </span>
                         </div>
-                        <p class="mt-3 text-3xl font-semibold tracking-tight tabular-nums text-[#1F5C3D]">{{ number_format($albumCount) }}</p>
-                        <p class="mt-1 text-xs text-[#858D86]">{{ $canViewAllEvents ? 'Album yang sudah tercatat di sekolah' : 'Album pada kegiatan yang ditugaskan kepada Anda' }}</p>
+                        <div class="mt-auto pt-4">
+                            <p class="text-3xl font-semibold tracking-tight tabular-nums text-[#1F5C3D]">{{ number_format($albumCount) }}</p>
+                            <p class="mt-1 text-xs leading-5 text-[#858D86]">{{ $canViewAllEvents ? 'Album yang sudah tercatat di sekolah' : 'Album pada kegiatan yang ditugaskan kepada Anda' }}</p>
+                        </div>
                     </div>
                 @endif
             </div>

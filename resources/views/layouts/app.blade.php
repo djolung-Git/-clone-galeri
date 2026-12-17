@@ -148,6 +148,22 @@
             color: #143E2A;
         }
 
+        .app-account-menu > summary {
+            list-style: none;
+        }
+
+        .app-account-menu > summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .app-account-menu[open] .app-account-chevron {
+            transform: rotate(180deg);
+        }
+
+        .app-account-menu-panel {
+            transform-origin: top right;
+        }
+
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
                 scroll-behavior: auto !important;
@@ -249,12 +265,6 @@
                     <span class="text-[10px] text-[#858A82]">Belum ada role</span>
                 @endforelse
             </div>
-            <form method="POST" action="{{ route('logout') }}" class="mt-3">
-                @csrf
-                <button type="submit" class="w-full rounded-lg border border-[#E7E8E2] px-3 py-2 text-left text-xs font-semibold text-[#656B63] transition hover:border-[#D5D9D1] hover:bg-[#F7F8F5]">
-                    Keluar dari akun
-                </button>
-            </form>
         </div>
     </aside>
 
@@ -272,39 +282,58 @@
                     </div>
                 </div>
 
-                <div class="hidden items-center gap-2 sm:flex">
-                    <span class="text-xs text-[#777C75]">{{ $layoutUser->name }}</span>
-                    <a href="{{ route('profile.edit') }}" class="flex h-8 w-8 items-center justify-center rounded-full border border-[#E0E7E1] bg-[#FFFFFF] text-xs font-semibold text-[#1F5C3D]" aria-label="Profil saya">
-                        {{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($layoutUser->name, 0, 1)) }}
-                    </a>
-                </div>
-
-                <details class="relative sm:hidden">
-                    <summary class="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-lg border border-[#E7E8E2] bg-white text-[#4B554C]" aria-label="Buka menu">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-                    </summary>
-                    <nav class="app-mobile-menu absolute right-0 top-11 z-50 flex w-60 flex-col gap-1 rounded-xl p-2" aria-label="Navigasi mobile">
-                        <a href="{{ route('dashboard') }}" class="rounded-lg px-3 py-2.5 text-sm {{ request()->routeIs('dashboard') ? 'bg-[#E7F4ED] font-semibold text-[#1F5C3D]' : 'text-[#626860] hover:bg-[#F5F8F5]' }}">Dashboard</a>
-                        @if (config('events.enabled'))
-                            <a href="{{ route('public.gallery.index') }}" class="rounded-lg px-3 py-2.5 text-sm text-[#626860] hover:bg-[#F5F8F5]">Galeri publik</a>
-                        @endif
-                        @if ($layoutCanSeeEvents)
-                            <a href="{{ route('events.index') }}" class="rounded-lg px-3 py-2.5 text-sm {{ request()->routeIs('events.*') ? 'bg-[#E7F4ED] font-semibold text-[#1F5C3D]' : 'text-[#626860] hover:bg-[#F5F8F5]' }}">Kegiatan</a>
-                        @endif
-                        @can('users.view')
-                            <a href="{{ route('admin.accounts.index') }}" class="rounded-lg px-3 py-2.5 text-sm {{ request()->routeIs('admin.accounts.*') ? 'bg-[#E7F4ED] font-semibold text-[#1F5C3D]' : 'text-[#626860] hover:bg-[#F5F8F5]' }}">Manajemen akun</a>
-                            @can('users.create')
-                                <a href="{{ route('admin.accounts.import') }}" class="rounded-lg px-3 py-2 pl-6 text-xs text-[#777C75] hover:bg-[#F5F8F5]">Import akun</a>
+                <div class="ml-auto flex items-center gap-2">
+                    <details class="relative sm:hidden">
+                        <summary class="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-lg border border-[#E7E8E2] bg-white text-[#4B554C] transition hover:border-[#B9CEBF] hover:bg-[#F5F8F5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4C84A]" aria-label="Buka menu navigasi">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                        </summary>
+                        <nav class="app-mobile-menu absolute right-0 top-11 z-50 flex w-60 flex-col gap-1 rounded-xl p-2" aria-label="Navigasi mobile">
+                            <a href="{{ route('dashboard') }}" class="rounded-lg px-3 py-2.5 text-sm {{ request()->routeIs('dashboard') ? 'bg-[#E7F4ED] font-semibold text-[#1F5C3D]' : 'text-[#626860] hover:bg-[#F5F8F5]' }}">Dashboard</a>
+                            @if (config('events.enabled'))
+                                <a href="{{ route('public.gallery.index') }}" class="rounded-lg px-3 py-2.5 text-sm text-[#626860] hover:bg-[#F5F8F5]">Galeri publik</a>
+                            @endif
+                            @if ($layoutCanSeeEvents)
+                                <a href="{{ route('events.index') }}" class="rounded-lg px-3 py-2.5 text-sm {{ request()->routeIs('events.*') ? 'bg-[#E7F4ED] font-semibold text-[#1F5C3D]' : 'text-[#626860] hover:bg-[#F5F8F5]' }}">Kegiatan</a>
+                            @endif
+                            @can('users.view')
+                                <a href="{{ route('admin.accounts.index') }}" class="rounded-lg px-3 py-2.5 text-sm {{ request()->routeIs('admin.accounts.*') ? 'bg-[#E7F4ED] font-semibold text-[#1F5C3D]' : 'text-[#626860] hover:bg-[#F5F8F5]' }}">Manajemen akun</a>
+                                @can('users.create')
+                                    <a href="{{ route('admin.accounts.import') }}" class="rounded-lg px-3 py-2 pl-6 text-xs text-[#777C75] hover:bg-[#F5F8F5]">Import akun</a>
+                                @endcan
                             @endcan
-                        @endcan
-                        <a href="{{ route('profile.edit') }}" class="rounded-lg px-3 py-2.5 text-sm {{ request()->routeIs('profile.*') ? 'bg-[#E7F4ED] font-semibold text-[#1F5C3D]' : 'text-[#626860] hover:bg-[#F5F8F5]' }}">Profil saya</a>
-                        <div class="my-1 border-t border-[#E7E8E2]"></div>
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <button type="submit" class="w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-[#1F5C3D] hover:bg-[#E7F4ED]">Keluar</button>
-                        </form>
-                    </nav>
-                </details>
+                        </nav>
+                    </details>
+
+                    <details class="app-account-menu relative">
+                        <summary class="flex cursor-pointer list-none items-center gap-2 rounded-full p-0.5 pl-2 transition hover:bg-[#F5F8F5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4C84A]" aria-label="Buka menu akun">
+                            <span class="hidden max-w-[150px] truncate text-xs font-medium text-[#6F786F] sm:inline">{{ $layoutUser->name }}</span>
+                            <span class="flex h-9 w-9 items-center justify-center rounded-full border border-[#DCE3DD] bg-[#E7F4ED] text-sm font-semibold text-[#1F5C3D]">
+                                {{ Illuminate\Support\Str::upper(Illuminate\Support\Str::substr($layoutUser->name, 0, 1)) }}
+                            </span>
+                            <svg class="app-account-chevron mr-1 h-3.5 w-3.5 text-[#858D86]" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </summary>
+
+                        <div class="app-account-menu-panel absolute right-0 top-full z-[60] mt-2 w-64 overflow-hidden rounded-xl border border-[#E4E8E3] bg-white shadow-[0_14px_38px_rgba(25,45,32,0.14)]">
+                            <div class="border-b border-[#E7EAE5] px-4 py-3.5">
+                                <p class="truncate text-sm font-semibold text-[#303832]">{{ $layoutUser->name }}</p>
+                                <p class="mt-0.5 truncate text-xs text-[#858D86]">{{ '@'.$layoutUser->username }}</p>
+                                <p class="mt-2 text-[10px] font-medium uppercase tracking-[.1em] text-[#1F5C3D]">{{ $layoutRoles->implode(', ') ?: 'Akun sekolah' }}</p>
+                            </div>
+                            <a href="{{ route('profile.edit') }}" class="flex items-center gap-2.5 px-4 py-3 text-sm text-[#4D554F] transition hover:bg-[#F5F8F5] hover:text-[#1F5C3D]">
+                                <svg class="h-4 w-4 text-[#66816D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path stroke-linecap="round" stroke-linejoin="round" d="M4 21a8 8 0 0 1 16 0"/></svg>
+                                Profil saya
+                            </a>
+                            <div class="border-t border-[#EEF0ED]"></div>
+                            <form method="POST" action="{{ route('logout') }}" class="p-2">
+                                @csrf
+                                <button type="submit" class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2.5 text-left text-sm font-semibold text-[#1F5C3D] transition hover:bg-[#E7F4ED]">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-6"/></svg>
+                                    Keluar dari akun
+                                </button>
+                            </form>
+                        </div>
+                    </details>
+                </div>
             </div>
         </header>
 
