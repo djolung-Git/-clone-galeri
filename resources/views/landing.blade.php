@@ -9,7 +9,7 @@
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <title>Galeri Sekolah SMKN 1 Krangkeng</title>
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=dancing-script:600,700|bebas-neue:400&display=swap" rel="stylesheet">
+    <link href="https://fonts.bunny.net/css?family=dancing-script:600,700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         :root {
@@ -31,41 +31,18 @@
         .nav-link::after { content: ''; position: absolute; left: 1rem; right: 1rem; bottom: .3rem; height: 2px; background: var(--smkn-gold); transform: scaleX(0); transform-origin: left; transition: transform .25s ease; }
         .nav-link:hover::after, .nav-link[aria-current="page"]::after { transform: scaleX(1); }
 
-        /* ===== Hero "timed cards opening" ===== */
-        .hero { --cw: 9rem; --ch: 12.75rem; --gap: .75rem; --interval: 5000ms; min-height: calc(100svh - 7.25rem); }
-        @media (min-width: 640px) { .hero { --cw: 12rem; --ch: 16.5rem; --gap: .9rem; min-height: calc(100svh - 4.5rem); } }
-        @media (min-width: 1024px) { .hero { --cw: 14rem; --ch: 19.5rem; --gap: 1.1rem; min-height: max(680px, calc(100svh - 4.5rem)); } }
-        .font-condensed { font-family: 'Bebas Neue', 'Oswald', 'Arial Narrow', Impact, sans-serif; }
-
-        .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.07); transition: opacity .9s ease, transform 7s ease-out; }
-        .hero-bg.is-active { opacity: 1; transform: scale(1); }
-        .hero-bg.no-fade { transition: none; }
-
-        .hero-progress { position: absolute; left: 0; top: 0; z-index: 20; height: 3px; width: 100%; background: var(--smkn-gold); transform: scaleX(0); transform-origin: left; }
-        .hero-progress.run { animation: hero-progress var(--interval) linear forwards; }
-        .hero:hover .hero-progress.run, .hero:focus-within .hero-progress.run, .hero.is-paused .hero-progress.run { animation-play-state: paused; }
-        @keyframes hero-progress { to { transform: scaleX(1); } }
-
-        .hero-info { display: grid; }
-        .hero-info > .gallery-slide { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateY(1.75rem); pointer-events: none; transition: opacity .45s ease, transform .45s ease, visibility 0s .45s; }
-        .hero-info > .gallery-slide.is-active { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition: opacity .7s ease .5s, transform .7s cubic-bezier(.2, .8, .2, 1) .5s, visibility 0s; }
-        .hero-title { font-size: clamp(3.1rem, 7.2vw, 6.75rem); line-height: .92; letter-spacing: .012em; text-transform: uppercase; text-shadow: 0 6px 32px rgba(0, 0, 0, .45); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
-
-        .hero-cards { position: relative; height: var(--ch); }
-        .hero-card { position: absolute; left: 0; top: 0; width: var(--cw); height: var(--ch); padding: 0; border: 1px solid rgba(255, 255, 255, .22); border-radius: 1.15rem; overflow: hidden; cursor: pointer; text-align: left; color: #fff; background: var(--smkn-kretek-deep); box-shadow: 0 18px 40px -14px rgba(0, 0, 0, .6); transform: translateX(calc(var(--slot) * (var(--cw) + var(--gap)))); transition: transform .8s cubic-bezier(.2, .8, .2, 1), opacity .5s ease, border-color .25s ease; }
-        .hero-card:hover { border-color: var(--smkn-gold); }
-        .hero-card:focus-visible { outline: 2px solid var(--smkn-gold); outline-offset: 3px; }
-        .hero-card.is-current { opacity: 0; pointer-events: none; }
-        .hero-card.teleport { transition: none; }
-        .hero-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
-        .hero-card:hover img { transform: scale(1.06); }
-
-        .hero-opener { position: absolute; z-index: 1; overflow: hidden; background-size: cover; background-position: center; pointer-events: none; will-change: left, top, width, height; }
-        .hero-opener::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, rgba(13, 43, 29, .9), rgba(13, 43, 29, .45) 50%, transparent), linear-gradient(to top, rgba(13, 43, 29, .9), transparent 55%, rgba(13, 43, 29, .35)); }
-
-        .hero-btn { display: inline-flex; height: 2.75rem; width: 2.75rem; align-items: center; justify-content: center; border-radius: 9999px; border: 1px solid rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .08); color: #fff; backdrop-filter: blur(6px); transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
-        .hero-btn:hover { background: var(--smkn-gold); border-color: var(--smkn-gold); color: var(--smkn-kretek-deep); }
-        .hero-btn:focus-visible { outline: 2px solid var(--smkn-gold); outline-offset: 3px; }
+        /* Carousel album: desktop = tumpukan fade, mobile/tablet = scroll snap */
+        .gallery-slide { transition: opacity .6s ease, transform .6s ease; }
+        @media (min-width: 1024px) {
+            #album-carousel { position: relative; height: 100%; }
+            #album-carousel > .gallery-slide { position: absolute; inset: 0; opacity: 0; transform: scale(.96); pointer-events: none; }
+            #album-carousel > .gallery-slide.is-active { opacity: 1; transform: scale(1); pointer-events: auto; }
+        }
+        @media (max-width: 1023px) {
+            #album-carousel { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: .5rem; scrollbar-width: none; }
+            #album-carousel::-webkit-scrollbar { display: none; }
+            #album-carousel > .gallery-slide { flex: 0 0 82%; min-height: 320px; scroll-snap-align: center; position: relative; }
+        }
 
         .dot-pattern {
             background-image: radial-gradient(circle at 1px 1px, rgba(244, 200, 74, .22) 1px, transparent 0);
@@ -73,8 +50,7 @@
         }
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto; }
-            .hero-bg, .hero-card, .hero-card img, .hero-info > .gallery-slide, .nav-link::after { transition: none !important; }
-            .hero-progress { display: none; }
+            .gallery-slide, .nav-link::after { transition: none; }
         }
     </style>
 </head>
@@ -82,101 +58,101 @@
     @include('components.public-navbar')
 
     <main>
-        <!-- Hero: timed cards opening -->
-        <section id="hero" class="hero relative isolate flex overflow-hidden bg-[color:var(--smkn-kretek-deep)] text-white" data-count="{{ count($featuredAlbums) }}" aria-label="Album pilihan">
+        <!-- Hero -->
+        <section class="relative isolate overflow-hidden bg-[color:var(--smkn-kretek-deep)] pt-24">
             <div class="absolute inset-0 -z-10">
                 @forelse ($featuredAlbums as $index => $album)
-                    <img src="{{ route('public.gallery.media.file', [$album->event, $album, $album->media->first(), 'thumbnail']) }}"
-                         alt="" aria-hidden="true" data-hero-bg
-                         class="hero-bg {{ $index === 0 ? 'is-active' : '' }}">
+                    <div class="hero-bg-layer absolute inset-0 transition-opacity duration-700 ease-in-out {{ $index === 0 ? 'opacity-100' : 'opacity-0' }}" data-index="{{ $index }}">
+                        <img src="{{ route('public.gallery.media.file', [$album->event, $album, $album->media->first(), 'thumbnail']) }}"
+                             alt="" aria-hidden="true"
+                             class="h-full w-full object-cover">
+                    </div>
                 @empty
-                    <div class="absolute inset-0 bg-gradient-to-br from-[color:var(--smkn-kretek-deep)] via-[color:var(--smkn-kretek)] to-[color:var(--smkn-kretek-deep)]"></div>
-                    <div class="dot-pattern absolute inset-0 opacity-60"></div>
-                    <div class="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[color:var(--smkn-gold)]/15 blur-3xl"></div>
                 @endforelse
-                <div class="absolute inset-0 bg-gradient-to-r from-[color:var(--smkn-kretek-deep)]/90 via-[color:var(--smkn-kretek-deep)]/45 to-transparent"></div>
-                <div class="absolute inset-0 bg-gradient-to-t from-[color:var(--smkn-kretek-deep)]/90 via-transparent to-[color:var(--smkn-kretek-deep)]/35"></div>
+                {{-- Overlay hijau tua + aksen emas --}}
+                <div class="absolute inset-0 {{ count($featuredAlbums) ? 'bg-gradient-to-br from-[color:var(--smkn-kretek-deep)]/95 via-[color:var(--smkn-kretek-deep)]/88 to-[color:var(--smkn-kretek-deep)]/75' : 'bg-gradient-to-br from-[color:var(--smkn-kretek-deep)] via-[color:var(--smkn-kretek)] to-[color:var(--smkn-kretek-deep)]' }}"></div>
+                <div class="dot-pattern absolute inset-0 opacity-60"></div>
+                <div class="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[color:var(--smkn-gold)]/15 blur-3xl"></div>
+                <div class="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[color:var(--smkn-gold)]/70 to-transparent"></div>
             </div>
 
-            @if (count($featuredAlbums) > 1)
-                <div id="hero-progress" class="hero-progress" aria-hidden="true"></div>
-            @endif
-
-            <h1 class="sr-only">Galeri Sekolah SMKN 1 Krangkeng. Setiap Momen, Punya Cerita.</h1>
-
-            <div class="relative z-10 mx-auto flex w-full max-w-7xl flex-col justify-end gap-8 px-4 pb-8 pt-12 sm:px-6 sm:pb-10 lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-end lg:gap-10 lg:px-8 lg:pb-14">
-                <div class="min-w-0">
-                    <p class="font-script text-2xl font-bold text-[color:var(--smkn-gold)] sm:text-3xl" aria-hidden="true">Setiap Momen, Punya Cerita.</p>
-
-                    <div class="hero-info mt-3 sm:mt-4">
-                        @forelse ($featuredAlbums as $index => $album)
-                            <article class="gallery-slide {{ $index === 0 ? 'is-active' : '' }}" data-index="{{ $index }}" @if ($index !== 0) aria-hidden="true" @endif>
-                                <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-white/80 sm:text-xs">
-                                    {{ $album->event->title }}<span class="mx-2 text-[color:var(--smkn-gold)]">•</span>{{ $album->created_at?->format('d M Y') }}
-                                </p>
-                                <h2 class="hero-title font-condensed mt-3 font-normal text-white">{{ $album->title }}</h2>
-                                <p class="mt-4 max-w-xl text-sm leading-6 text-white/80 sm:text-base sm:leading-7">
-                                    {{ \Illuminate\Support\Str::limit(strip_tags($album->description ?: 'Dokumentasi foto dan video kegiatan SMKN 1 Krangkeng.'), 150) }}
-                                </p>
-                                <a href="{{ route('public.gallery.album', [$album->event, $album]) }}"
-                                   class="group mt-6 inline-flex items-center gap-3 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--smkn-gold)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--smkn-kretek-deep)]"
-                                   @if ($index !== 0) tabindex="-1" @endif>
-                                    <span class="flex h-11 w-11 items-center justify-center rounded-full bg-[color:var(--smkn-gold)] text-[color:var(--smkn-kretek-deep)] shadow-lg shadow-black/30 transition group-hover:scale-110">
-                                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
-                                    </span>
-                                    <span class="rounded-full border border-white/35 bg-white/5 px-5 py-2.5 text-xs font-bold uppercase tracking-[0.18em] text-white backdrop-blur transition group-hover:border-[color:var(--smkn-gold)] group-hover:bg-white/10">Lihat Album</span>
-                                </a>
-                            </article>
-                        @empty
-                            <article class="gallery-slide is-active">
-                                <h2 class="hero-title font-condensed mt-1 font-normal text-white">Galeri Sekolah<br><span class="text-[color:var(--smkn-gold)]">SMKN&nbsp;1 Krangkeng</span></h2>
-                                <p class="mt-4 max-w-xl text-sm leading-6 text-white/80 sm:text-base sm:leading-7">
-                                    Mengabadikan setiap perjalanan, kegiatan, prestasi, dan kenangan warga sekolah. Album akan tampil di sini setelah dokumentasinya dipublikasikan.
-                                </p>
-                                <a href="#kegiatan" class="group mt-6 inline-flex items-center gap-3 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--smkn-gold)]">
-                                    <span class="flex h-11 w-11 items-center justify-center rounded-full bg-[color:var(--smkn-gold)] text-[color:var(--smkn-kretek-deep)] shadow-lg shadow-black/30 transition group-hover:scale-110">
-                                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg>
-                                    </span>
-                                    <span class="rounded-full border border-white/35 bg-white/5 px-5 py-2.5 text-xs font-bold uppercase tracking-[0.18em] text-white backdrop-blur">Jelajahi Galeri</span>
-                                </a>
-                            </article>
-                        @endforelse
+            <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-20 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:px-8 lg:pb-28 lg:pt-16">
+                <div class="min-w-0 max-w-2xl text-white">
+                    <span class="inline-flex items-center gap-2 rounded-full border border-[color:var(--smkn-gold)]/40 bg-[color:var(--smkn-gold)]/10 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[color:var(--smkn-gold)]">
+                        <span class="h-1.5 w-1.5 rounded-full bg-[color:var(--smkn-gold)]"></span>
+                        Dokumentasi resmi sekolah
+                    </span>
+                    <h1 class="font-script mt-6 text-5xl font-bold leading-[1.1] sm:text-6xl lg:text-7xl">
+                        Setiap Momen,<br>
+                        Punya <span class="relative inline-block text-[color:var(--smkn-gold)]">Cerita.<svg class="absolute -bottom-2 left-0 h-3 w-full" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9 Q 50 1 100 6 T 198 4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span>
+                    </h1>
+                    <p class="mt-7 max-w-xl text-base leading-7 text-emerald-50/85 sm:text-lg">
+                        Mengabadikan setiap perjalanan, kegiatan, prestasi, dan kenangan warga SMKN 1 Krangkeng dalam satu ruang dokumentasi.
+                    </p>
+                    <div class="mt-9 flex flex-wrap items-center gap-3">
+                        <a href="#kegiatan" class="group inline-flex items-center gap-2 rounded-full bg-[color:var(--smkn-gold)] px-7 py-3.5 text-sm font-extrabold text-[color:var(--smkn-kretek-deep)] shadow-xl shadow-black/25 transition hover:-translate-y-0.5 hover:bg-white">
+                            Jelajahi Galeri
+                            <span aria-hidden="true" class="transition group-hover:translate-x-1">→</span>
+                        </a>
+                        <a href="#tentang" class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/5 px-7 py-3.5 text-sm font-bold text-white backdrop-blur transition hover:border-[color:var(--smkn-gold)]/60 hover:bg-white/10">
+                            Tentang Kami
+                        </a>
                     </div>
                 </div>
 
-                @if (count($featuredAlbums) > 1)
-                    <div class="min-w-0">
-                        <div id="hero-cards" class="hero-cards" role="group" aria-label="Pilih album">
-                            @foreach ($featuredAlbums as $index => $album)
-                                <button type="button" data-index="{{ $index }}"
-                                        class="hero-card {{ $index === 0 ? 'is-current' : '' }}"
-                                        style="--slot: {{ $index - 1 }}"
-                                        aria-label="Tampilkan album {{ $album->title }}">
-                                    <img src="{{ route('public.gallery.media.file', [$album->event, $album, $album->media->first(), 'thumbnail']) }}" alt="" loading="lazy" draggable="false">
-                                    <span class="absolute inset-0 bg-gradient-to-t from-[color:var(--smkn-kretek-deep)]/95 via-[color:var(--smkn-kretek-deep)]/25 to-transparent"></span>
-                                    <span class="absolute inset-x-4 bottom-4">
-                                        <span class="block truncate text-[10px] font-semibold uppercase tracking-[0.14em] text-[color:var(--smkn-gold)] sm:text-[11px]">{{ $album->event->title }}</span>
-                                        <span class="font-condensed mt-1 line-clamp-3 block text-xl leading-[1.02] tracking-wide text-white sm:text-2xl lg:text-[1.7rem]">{{ $album->title }}</span>
-                                    </span>
-                                </button>
-                            @endforeach
-                        </div>
+                <div class="relative min-w-0">
+                    <div class="lg:h-[480px]">
+                        <div id="album-carousel">
+                            @forelse ($featuredAlbums as $index => $album)
+                                <article class="gallery-slide {{ $index === 0 ? 'is-active' : '' }} relative flex flex-col justify-end overflow-hidden rounded-[2rem] border border-white/15 bg-[color:var(--smkn-kretek-deep)] p-5 shadow-2xl shadow-black/40 sm:p-8" data-index="{{ $index }}">
+                                    <img src="{{ route('public.gallery.media.file', [$album->event, $album, $album->media->first(), 'thumbnail']) }}"
+                                         alt="{{ $album->media->first()->caption ?: ($album->media->first()->title ?: 'Dokumentasi kegiatan sekolah') }}"
+                                         class="absolute inset-0 h-full w-full object-cover">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-[color:var(--smkn-kretek-deep)] via-[color:var(--smkn-kretek-deep)]/40 to-transparent"></div>
+                                    <div class="absolute left-0 top-0 h-1.5 w-24 rounded-br-full bg-[color:var(--smkn-gold)]"></div>
 
-                        <div class="mt-6 flex items-center justify-between gap-4">
+                                    <div class="relative flex items-end justify-between gap-4 text-white">
+                                        <div class="min-w-0">
+                                            <p class="text-[10px] font-extrabold uppercase tracking-[0.22em] text-[color:var(--smkn-gold)]">Album terbaru</p>
+                                            <p class="mt-2 line-clamp-2 text-xl font-extrabold leading-tight sm:text-2xl">{{ $album->title }}</p>
+                                            <p class="mt-1.5 truncate text-sm text-white/75">{{ $album->event->title }}</p>
+                                            <p class="text-xs text-white/55">{{ $album->created_at?->format('d M Y') }}</p>
+                                        </div>
+                                        <p class="hidden shrink-0 text-5xl font-black leading-none tabular-nums text-white/15 sm:block">{{ sprintf('%02d', $index + 1) }}</p>
+                                    </div>
+                                </article>
+                            @empty
+                                <div class="flex min-h-[320px] items-center justify-center rounded-[2rem] border border-white/15 bg-white/5 backdrop-blur lg:h-[480px]">
+                                    <div class="px-6 text-center text-white">
+                                        <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[color:var(--smkn-gold)]/15 text-[color:var(--smkn-gold)]">
+                                            <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg>
+                                        </div>
+                                        <p class="text-lg font-semibold">Belum ada album dipublikasikan</p>
+                                        <p class="mt-1 text-sm text-white/60">Album akan tampil setelah memiliki dokumentasi yang disetujui.</p>
+                                    </div>
+                                </div>
+                            @endforelse
+                        </div>
+                    </div>
+
+                    @if (count($featuredAlbums) > 1)
+                        <div class="mt-5 flex items-center justify-between">
+                            <div id="carousel-dots" class="flex gap-2">
+                                @foreach ($featuredAlbums as $index => $album)
+                                    <button type="button" data-dot="{{ $index }}" class="h-2.5 rounded-full transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--smkn-gold)] {{ $index === 0 ? 'w-8 bg-[color:var(--smkn-gold)]' : 'w-2.5 bg-white/40 hover:bg-white' }}" aria-label="Pilih album {{ $index + 1 }}" aria-selected="{{ $index === 0 ? 'true' : 'false' }}"></button>
+                                @endforeach
+                            </div>
                             <div class="flex gap-2">
-                                <button type="button" id="prev-btn" class="hero-btn" aria-label="Album sebelumnya">
+                                <button type="button" id="prev-btn" class="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/5 text-white backdrop-blur transition hover:border-[color:var(--smkn-gold)] hover:bg-[color:var(--smkn-gold)] hover:text-[color:var(--smkn-kretek-deep)]" aria-label="Album sebelumnya">
                                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
                                 </button>
-                                <button type="button" id="next-btn" class="hero-btn" aria-label="Album berikutnya">
+                                <button type="button" id="next-btn" class="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/5 text-white backdrop-blur transition hover:border-[color:var(--smkn-gold)] hover:bg-[color:var(--smkn-gold)] hover:text-[color:var(--smkn-kretek-deep)]" aria-label="Album berikutnya">
                                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
                                 </button>
                             </div>
-                            <p class="font-condensed flex items-baseline gap-1 text-5xl leading-none tracking-wider text-white/90 sm:text-6xl" aria-hidden="true">
-                                <span id="hero-current">01</span><span class="text-xl text-white/40 sm:text-2xl">/{{ sprintf('%02d', count($featuredAlbums)) }}</span>
-                            </p>
                         </div>
-                    </div>
-                @endif
+                    @endif
+                </div>
             </div>
         </section>
 
@@ -291,131 +267,84 @@
     (function () {
         'use strict';
 
-        const hero = document.getElementById('hero');
-        const cards = Array.from(document.querySelectorAll('#hero-cards .hero-card'));
-        const slides = Array.from(document.querySelectorAll('.hero-info > .gallery-slide'));
-        const bgs = Array.from(document.querySelectorAll('[data-hero-bg]'));
-        const progress = document.getElementById('hero-progress');
-        const counter = document.getElementById('hero-current');
-        const total = cards.length;
-        if (!hero || total < 2) return;
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const container = document.getElementById('album-carousel');
+        const cards = Array.from(document.querySelectorAll('#album-carousel > .gallery-slide'));
+        const bgLayers = Array.from(document.querySelectorAll('.hero-bg-layer'));
+        const dots = Array.from(document.querySelectorAll('#carousel-dots button'));
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
 
-        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const OPEN_MS = 850;
-        let active = 0;
-        let busy = false;
-        const slotOf = (i, a) => ((i - a + total) % total) - 1;
+        if (!cards.length) return;
 
-        const restartProgress = () => {
-            if (!progress || reduced) return;
-            progress.classList.remove('run');
-            void progress.offsetWidth;
-            progress.classList.add('run');
+        const isDesktop = () => window.matchMedia('(min-width: 1024px)').matches;
+        const interval = 5000;
+        let activeIndex = 0;
+        let autoplayTimer = null;
+
+        const schedule = () => {
+            clearTimeout(autoplayTimer);
+            if (!prefersReducedMotion && cards.length > 1) {
+                autoplayTimer = setTimeout(() => go(activeIndex + 1), interval);
+            }
         };
 
-        const setSlides = () => {
-            slides.forEach((el, i) => {
-                const on = i === active;
-                el.classList.toggle('is-active', on);
-                el.setAttribute('aria-hidden', on ? 'false' : 'true');
-                el.querySelectorAll('a').forEach((a) => on ? a.removeAttribute('tabindex') : a.setAttribute('tabindex', '-1'));
+        const go = (index, fromScroll = false) => {
+            activeIndex = (index + cards.length) % cards.length;
+
+            cards.forEach((card, i) => card.classList.toggle('is-active', i === activeIndex));
+
+            bgLayers.forEach((layer, i) => {
+                layer.classList.toggle('opacity-100', i === activeIndex);
+                layer.classList.toggle('opacity-0', i !== activeIndex);
             });
-            if (counter) counter.textContent = String(active + 1).padStart(2, '0');
-        };
 
-        const setCards = (prevActive) => {
-            cards.forEach((card, i) => {
-                const slot = slotOf(i, active);
-                const old = parseInt(card.style.getPropertyValue('--slot'), 10);
-                const wraps = slot > old + 1;           // kartu pindah dari depan ke belakang antrean
-                if (wraps) {
-                    card.classList.add('teleport');
-                    card.style.opacity = '0';
-                    card.style.setProperty('--slot', slot);
-                    void card.offsetWidth;
-                    card.classList.remove('teleport');
-                    card.style.opacity = '';
-                } else {
-                    card.style.setProperty('--slot', slot);
-                }
-                card.classList.toggle('is-current', i === active);
+            dots.forEach((dot, i) => {
+                const on = i === activeIndex;
+                dot.classList.toggle('w-8', on);
+                dot.classList.toggle('bg-[color:var(--smkn-gold)]', on);
+                dot.classList.toggle('w-2.5', !on);
+                dot.classList.toggle('bg-white/40', !on);
+                dot.setAttribute('aria-selected', on ? 'true' : 'false');
             });
-        };
 
-        const showBg = (index, instant) => {
-            bgs.forEach((bg, i) => {
-                if (instant) bg.classList.add('no-fade');
-                bg.classList.toggle('is-active', i === index);
-            });
-            if (instant) { void hero.offsetWidth; bgs.forEach((bg) => bg.classList.remove('no-fade')); }
-        };
-
-        const inView = (rect, hr) => rect.right > hr.left + 8 && rect.left < hr.right - 8;
-
-        const go = (target) => {
-            target = (target + total) % total;
-            if (busy || target === active) return;
-
-            const forward = target === (active + 1) % total;
-            const card = cards[target];
-            const hr = hero.getBoundingClientRect();
-            const cr = card.getBoundingClientRect();
-            const canOpen = forward && !reduced && inView(cr, hr) && typeof card.animate === 'function';
-            const prev = active;
-            active = target;
-
-            setSlides();
-            restartProgress();
-
-            if (!canOpen) {
-                showBg(active, false);
-                setCards(prev);
-                return;
+            // Mobile/tablet: geser carousel ke kartu aktif
+            if (!isDesktop() && !fromScroll) {
+                const card = cards[activeIndex];
+                container.scrollTo({
+                    left: card.offsetLeft - (container.clientWidth - card.clientWidth) / 2,
+                    behavior: prefersReducedMotion ? 'auto' : 'smooth',
+                });
             }
 
-            busy = true;
-            const opener = document.createElement('div');
-            opener.className = 'hero-opener';
-            opener.style.backgroundImage = 'url("' + card.querySelector('img').currentSrc + '")';
-            const from = { left: cr.left - hr.left + 'px', top: cr.top - hr.top + 'px', width: cr.width + 'px', height: cr.height + 'px', borderRadius: '18px' };
-            const to = { left: '0px', top: '0px', width: hr.width + 'px', height: hr.height + 'px', borderRadius: '0px' };
-            Object.assign(opener.style, from);
-            hero.appendChild(opener);
-
-            setCards(prev);
-
-            opener.animate([from, to], { duration: OPEN_MS, easing: 'cubic-bezier(.7, 0, .2, 1)', fill: 'forwards' }).finished
-                .then(() => {
-                    showBg(active, true);
-                    return opener.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, fill: 'forwards' }).finished;
-                })
-                .catch(() => showBg(active, true))
-                .finally(() => { opener.remove(); busy = false; });
+            schedule();
         };
 
-        document.getElementById('next-btn')?.addEventListener('click', () => go(active + 1));
-        document.getElementById('prev-btn')?.addEventListener('click', () => go(active - 1));
-        cards.forEach((card, i) => card.addEventListener('click', () => go(i)));
-        progress?.addEventListener('animationend', () => {
-            const advance = () => (busy ? setTimeout(advance, 200) : go(active + 1));
-            advance();
-        });
+        prevBtn?.addEventListener('click', () => go(activeIndex - 1));
+        nextBtn?.addEventListener('click', () => go(activeIndex + 1));
+        dots.forEach((dot) => dot.addEventListener('click', () => go(parseInt(dot.dataset.dot, 10))));
 
-        // Geser jari di hero (mobile)
-        let startX = null;
-        hero.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; hero.classList.add('is-paused'); }, { passive: true });
-        hero.addEventListener('touchend', (e) => {
-            hero.classList.remove('is-paused');
-            if (startX === null) return;
-            const dx = e.changedTouches[0].clientX - startX;
-            startX = null;
-            if (Math.abs(dx) > 50) go(active + (dx < 0 ? 1 : -1));
+        // Sinkronkan indikator saat pengguna menggeser manual di mobile
+        let scrollTimer = null;
+        container.addEventListener('scroll', () => {
+            if (isDesktop()) return;
+            clearTimeout(scrollTimer);
+            scrollTimer = setTimeout(() => {
+                const center = container.scrollLeft + container.clientWidth / 2;
+                let nearest = 0, best = Infinity;
+                cards.forEach((card, i) => {
+                    const d = Math.abs(card.offsetLeft + card.clientWidth / 2 - center);
+                    if (d < best) { best = d; nearest = i; }
+                });
+                if (nearest !== activeIndex) go(nearest, true);
+            }, 120);
         }, { passive: true });
 
-        // Jeda saat tab tidak terlihat
-        document.addEventListener('visibilitychange', () => hero.classList.toggle('is-paused', document.hidden));
+        // Jeda autoplay saat hover/fokus
+        ['mouseenter', 'focusin', 'touchstart'].forEach((ev) => container.addEventListener(ev, () => clearTimeout(autoplayTimer), { passive: true }));
+        ['mouseleave', 'focusout'].forEach((ev) => container.addEventListener(ev, schedule));
 
-        restartProgress();
+        schedule();
     })();
     </script>
 </body>
