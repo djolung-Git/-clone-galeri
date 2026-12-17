@@ -148,14 +148,53 @@ final class PublicGalleryController extends Controller
         $this->assertPublicEvent($event);
         $this->assertPublicAlbum($event, $album);
 
-        $mediaItems = $album->media()
+        $searchValue = request()->query('q');
+        $search = is_string($searchValue) ? mb_substr(trim($searchValue), 0, 100) : '';
+
+        $type = request()->query('type', 'all');
+        if (! in_array($type, ['all', 'image', 'video'], true)) {
+            $type = 'all';
+        }
+
+        $sort = request()->query('sort', 'newest');
+        if (! in_array($sort, ['newest', 'oldest'], true)) {
+            $sort = 'newest';
+        }
+
+        $mediaQuery = $album->media()
             ->where('processing_status', 'ready')
             ->where('moderation_status', 'approved')
-            ->where('publication_status', 'published')
-            ->orderByDesc('published_at')
-            ->paginate(36);
+            ->where('publication_status', 'published');
 
-        return view('public-gallery.album', compact('event', 'album', 'mediaItems'));
+        if ($search !== '') {
+            $searchTerm = mb_strtolower($search);
+            $mediaQuery->where(function (Builder $query) use ($searchTerm): void {
+                $pattern = '%'.$searchTerm.'%';
+                $query->whereRaw("LOWER(COALESCE(title, '')) LIKE ?", [$pattern])
+                    ->orWhereRaw("LOWER(COALESCE(caption, '')) LIKE ?", [$pattern]);
+            });
+        }
+
+        if ($type !== 'all') {
+            $mediaQuery->where('media_type', $type);
+        }
+
+        if ($sort === 'oldest') {
+            $mediaQuery->orderBy('published_at')->orderBy('created_at');
+        } else {
+            $mediaQuery->orderByDesc('published_at')->orderByDesc('created_at');
+        }
+
+        $mediaItems = $mediaQuery->paginate(48)->withQueryString();
+
+        return view('public-gallery.album', compact(
+            'event',
+            'album',
+            'mediaItems',
+            'search',
+            'type',
+            'sort',
+        ));
     }
 
     public function file(

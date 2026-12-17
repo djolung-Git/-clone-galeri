@@ -27,15 +27,51 @@
 </section>
 
 <section>
-    <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div>
-            <h2 class="gallery-heading">Dokumentasi album</h2>
-            <p class="mt-1 text-sm gallery-muted">Pilih foto untuk membuka tampilan penuh.</p>
+    <form method="GET" action="{{ route('public.gallery.album', [$event, $album]) }}" class="mb-5 rounded-xl border gallery-line bg-white p-4 sm:p-5">
+        <div class="grid gap-3 md:grid-cols-[minmax(0,1fr)_170px_170px_auto]">
+            <label class="relative block">
+                <span class="sr-only">Cari judul atau keterangan dokumentasi</span>
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400">
+                    <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.7"/>
+                    <path d="m16 16 4.3 4.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+                <input type="search" name="q" value="{{ $search }}" maxlength="100" placeholder="Cari judul atau keterangan foto..."
+                       class="h-11 w-full rounded-lg border gallery-line bg-[color:var(--smkn-cream)] pl-10 pr-3 text-sm outline-none transition placeholder:text-stone-400 focus:border-[color:var(--smkn-kretek)] focus:ring-2 focus:ring-[color:var(--smkn-kretek)]/10">
+            </label>
+            <label>
+                <span class="sr-only">Jenis media</span>
+                <select name="type" class="h-11 w-full rounded-lg border gallery-line bg-white px-3 text-sm text-[color:var(--gallery-ink)] outline-none focus:border-[color:var(--smkn-kretek)]">
+                    <option value="all" @selected($type === 'all')>Semua media</option>
+                    <option value="image" @selected($type === 'image')>Foto saja</option>
+                    <option value="video" @selected($type === 'video')>Video saja</option>
+                </select>
+            </label>
+            <label>
+                <span class="sr-only">Urutan dokumentasi</span>
+                <select name="sort" class="h-11 w-full rounded-lg border gallery-line bg-white px-3 text-sm text-[color:var(--gallery-ink)] outline-none focus:border-[color:var(--smkn-kretek)]">
+                    <option value="newest" @selected($sort === 'newest')>Terbaru dahulu</option>
+                    <option value="oldest" @selected($sort === 'oldest')>Terlama dahulu</option>
+                </select>
+            </label>
+            <button type="submit" class="inline-flex h-11 items-center justify-center rounded-lg bg-[color:var(--smkn-kretek)] px-5 text-xs font-extrabold text-white transition hover:bg-[color:var(--smkn-kretek-deep)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--smkn-gold)]">Cari</button>
         </div>
-        <p class="text-[10px] font-bold uppercase tracking-[.12em] text-stone-500">{{ $mediaItems->count() }} item pada halaman ini</p>
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t gallery-line pt-3">
+            <p class="text-xs text-stone-500"><strong class="text-[color:var(--smkn-kretek-deep)]">{{ number_format($mediaItems->total(), 0, ',', '.') }} hasil</strong> <span>· Pencarian mencakup seluruh isi album</span></p>
+            @if ($search !== '' || $type !== 'all' || $sort !== 'newest')
+                <a href="{{ route('public.gallery.album', [$event, $album]) }}" class="text-xs font-bold text-[color:var(--smkn-kretek)] underline decoration-[color:var(--smkn-gold-deep)] underline-offset-4">Hapus filter</a>
+            @endif
+        </div>
+    </form>
+
+    <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+            <h2 class="gallery-heading">Kumpulan dokumentasi</h2>
+            <p class="mt-1 text-sm gallery-muted">Pilih foto untuk melihat ukuran penuh.</p>
+        </div>
+        <p class="text-[10px] font-bold uppercase tracking-[.12em] text-stone-500">{{ $mediaItems->firstItem() ?? 0 }}–{{ $mediaItems->lastItem() ?? 0 }} dari {{ number_format($mediaItems->total(), 0, ',', '.') }}</p>
     </div>
 
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
         @forelse ($mediaItems as $item)
             @php
                 $imageTitle = $item->title ?: 'Dokumentasi foto';
@@ -85,8 +121,9 @@
             </article>
         @empty
             <div class="col-span-full rounded-2xl border border-dashed gallery-line bg-white py-14 text-center">
-                <h3 class="text-lg font-bold text-[color:var(--smkn-kretek-deep)]">Belum ada dokumentasi publik</h3>
-                <p class="mt-2 text-sm text-stone-500">Foto dan video akan muncul di sini setelah dipublikasikan.</p>
+                <h3 class="text-lg font-bold text-[color:var(--smkn-kretek-deep)]">Dokumentasi tidak ditemukan</h3>
+                <p class="mt-2 text-sm text-stone-500">Coba kata kunci lain atau ubah jenis media.</p>
+                <a href="{{ route('public.gallery.album', [$event, $album]) }}" class="mt-4 inline-flex text-xs font-extrabold text-[color:var(--smkn-kretek)] underline decoration-[color:var(--smkn-gold-deep)] underline-offset-4">Tampilkan semua dokumentasi</a>
             </div>
         @endforelse
     </div>
@@ -121,7 +158,8 @@
             </div>
             <div class="relative flex min-h-0 w-full flex-1 items-center justify-center">
                 <button type="button" data-gallery-prev class="absolute left-0 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#0D2B1D]/80 text-2xl leading-none text-white shadow-lg backdrop-blur-md transition duration-200 hover:border-[#F4C84A] hover:bg-[#F4C84A] hover:text-[#0D2B1D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4C84A] sm:left-3 sm:h-12 sm:w-12" aria-label="Foto sebelumnya"><span aria-hidden="true">‹</span></button>
-                <img data-gallery-image src="" alt="" class="max-h-full max-w-[calc(100vw-5.5rem)] select-none object-contain shadow-[0_24px_90px_rgba(0,0,0,.35)] sm:max-w-[calc(100vw-10rem)]" draggable="false">
+                <img data-gallery-image src="" alt="" class="block max-h-[calc(100dvh-12rem)] max-w-[calc(100vw-5.5rem)] select-none object-contain opacity-0 transition-opacity duration-200 sm:max-h-[calc(100dvh-13rem)] sm:max-w-[calc(100vw-10rem)]" draggable="false">
+                <p data-gallery-image-error class="hidden max-w-sm rounded-lg border border-white/15 bg-white/[.06] px-5 py-4 text-center text-sm text-white/75">Foto tidak dapat dimuat.</p>
                 <button type="button" data-gallery-next class="absolute right-0 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#0D2B1D]/80 text-2xl leading-none text-white shadow-lg backdrop-blur-md transition duration-200 hover:border-[#F4C84A] hover:bg-[#F4C84A] hover:text-[#0D2B1D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4C84A] sm:right-3 sm:h-12 sm:w-12" aria-label="Foto berikutnya"><span aria-hidden="true">›</span></button>
             </div>
             <div class="mt-4 flex w-full max-w-6xl items-center justify-between gap-4 border-t border-white/10 pt-3">
