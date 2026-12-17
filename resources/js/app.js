@@ -1,3 +1,76 @@
+const initPageNavigationTransitions = () => {
+    const supportsCrossDocumentTransitions =
+        typeof document.startViewTransition === 'function' &&
+        typeof CSS !== 'undefined' &&
+        CSS.supports('view-transition-name: page-content');
+
+    if (supportsCrossDocumentTransitions) {
+        return;
+    }
+
+    document.documentElement.classList.add('no-cross-document-transitions');
+
+    document.addEventListener('click', (event) => {
+        if (
+            event.defaultPrevented ||
+            event.button !== 0 ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey
+        ) {
+            return;
+        }
+
+        const clickedElement = event.target instanceof Element ? event.target : null;
+        const link = clickedElement?.closest('a[href]');
+
+        if (
+            !link ||
+            link.hasAttribute('download') ||
+            link.dataset.noPageTransition !== undefined ||
+            (link.target && link.target !== '_self') ||
+            link.relList.contains('external')
+        ) {
+            return;
+        }
+
+        let destination;
+
+        try {
+            destination = new URL(link.href, window.location.href);
+        } catch {
+            return;
+        }
+
+        if (
+            destination.origin !== window.location.origin ||
+            !['http:', 'https:'].includes(destination.protocol) ||
+            destination.href === window.location.href
+        ) {
+            return;
+        }
+
+        // Keep in-page jumps instantaneous; only actual document changes transition.
+        const current = new URL(window.location.href);
+        if (
+            destination.pathname === current.pathname &&
+            destination.search === current.search &&
+            destination.hash
+        ) {
+            return;
+        }
+
+        event.preventDefault();
+        document.documentElement.classList.add('is-navigating-away');
+        window.setTimeout(() => window.location.assign(destination.href), 170);
+    }, true);
+
+    window.addEventListener('pageshow', () => {
+        document.documentElement.classList.remove('is-navigating-away');
+    });
+};
+
 const initPublicGalleryLightbox = () => {
     const modal = document.querySelector('#public-gallery-lightbox');
 
@@ -180,6 +253,7 @@ const initMediaUploadForm = () => {
 };
 
 const initializePublicPages = () => {
+    initPageNavigationTransitions();
     initPublicGalleryLightbox();
     initMediaUploadForm();
 };
