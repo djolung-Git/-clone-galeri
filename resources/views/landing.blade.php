@@ -5,393 +5,385 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="index, follow">
     <meta name="description" content="Galeri dokumentasi resmi SMKN 1 Krangkeng. Setiap momen punya cerita.">
-    <meta name="theme-color" content="#FAF7F0">
+    <meta name="theme-color" content="#0D2B1D">
     <title>Galeri Sekolah SMKN 1 Krangkeng</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         :root {
-            --smkn-kretek: #1F5C3D;
-            --smkn-kretek-deep: #143E2A;
-            --smkn-kretek-soft: #E7F4ED;
+            --smkn-green: #1F5C3D;
+            --smkn-green-deep: #0D2B1D;
+            --smkn-green-mid: #2E7D52;
+            --smkn-green-soft: #E7F4ED;
             --smkn-gold: #F4C84A;
-            --school-cream: #FAF7F0;
-            --school-ink: #342F29;
+            --smkn-gold-deep: #C99A1B;
+            --smkn-cream: #FBF8F0;
         }
-        .school-page-bg {
-            background-image: linear-gradient(125deg, #FBF9F1 0%, #F4F6EF 54%, #E7F4ED 100%);
-        }
-        .school-glow-gold { background-color: rgba(244, 200, 74, .24); }
-        .school-glow-sage { background-color: rgba(31, 92, 61, .13); }
-        .school-accent-bg { background-color: var(--smkn-kretek); }
-        .school-accent-bg-hover:hover { background-color: var(--smkn-kretek-deep); }
-        .school-accent-text { color: var(--smkn-kretek); }
-        .school-accent-text-dark { color: var(--smkn-kretek-deep); }
-        .school-accent-soft { background-color: var(--smkn-kretek-soft); }
-        .school-accent-soft-hover:hover { background-color: var(--smkn-kretek-soft); }
-        .school-accent-border-soft { border-color: #C5DCCB; }
-        .school-accent-shadow { --tw-shadow-color: rgba(20, 62, 42, .18); }
-        .school-olive-bg { background-color: var(--smkn-kretek-deep); }
-        .school-olive-text { color: var(--smkn-kretek-deep); }
-        .school-olive-soft { background-color: var(--smkn-kretek-soft); }
-        .school-olive-border { border-color: #C5DCCB; }
-        .school-gold-bg { background-color: var(--smkn-gold); }
-        .school-gold-text { color: var(--smkn-gold); }
+        html { scroll-behavior: smooth; }
+        body { background: var(--smkn-cream); }
+        .font-display { letter-spacing: -0.03em; }
 
-        .gallery-slide {
-            position: absolute;
-            inset: 0;
-            opacity: 0;
-            visibility: hidden;
-            transform: translateX(14px);
-            transition: opacity .45s ease, transform .45s ease, visibility .45s;
-            pointer-events: none;
+        /* Navbar: transparan di atas hero, jadi kaca hijau setelah scroll */
+        #site-header { transition: background-color .3s ease, box-shadow .3s ease; }
+        #site-header .nav-inner { transition: padding .3s ease; }
+        #site-header[data-scrolled="true"] { background: rgba(13, 43, 29, .88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 8px 30px -12px rgba(0, 0, 0, .5); }
+        #site-header[data-scrolled="true"] .nav-inner { padding-top: .6rem; padding-bottom: .6rem; }
+        .nav-link { position: relative; }
+        .nav-link::after { content: ''; position: absolute; left: 1rem; right: 1rem; bottom: .3rem; height: 2px; background: var(--smkn-gold); transform: scaleX(0); transform-origin: left; transition: transform .25s ease; }
+        .nav-link:hover::after { transform: scaleX(1); }
+
+        /* Carousel album: desktop = tumpukan fade, mobile/tablet = scroll snap */
+        .slide { transition: opacity .6s ease, transform .6s ease; }
+        @media (min-width: 1024px) {
+            #album-carousel { position: relative; height: 100%; }
+            #album-carousel > .slide { position: absolute; inset: 0; opacity: 0; transform: scale(.96); pointer-events: none; }
+            #album-carousel > .slide[data-active="true"] { opacity: 1; transform: scale(1); pointer-events: auto; }
         }
-        .gallery-slide.is-active {
-            opacity: 1;
-            visibility: visible;
-            transform: translateX(0);
-            pointer-events: auto;
-            z-index: 2;
+        @media (max-width: 1023px) {
+            #album-carousel { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: .5rem; scrollbar-width: none; }
+            #album-carousel::-webkit-scrollbar { display: none; }
+            #album-carousel > .slide { flex: 0 0 82%; min-height: 320px; scroll-snap-align: center; position: relative; }
         }
-        .gallery-dot[aria-current="true"] {
-            width: 2rem;
-            background: var(--smkn-kretek);
+
+        .dot-pattern {
+            background-image: radial-gradient(circle at 1px 1px, rgba(244, 200, 74, .22) 1px, transparent 0);
+            background-size: 26px 26px;
         }
         @media (prefers-reduced-motion: reduce) {
-            .gallery-slide { transition: none; }
             html { scroll-behavior: auto; }
+            .slide, #site-header, #site-header .nav-inner, .nav-link::after { transition: none; }
         }
     </style>
 </head>
-<body class="min-h-screen bg-[#FAF7F0] text-slate-900 antialiased">
-    <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl">
-        <div class="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-            <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-3" aria-label="Galeri Sekolah, beranda">
-                <span class="flex h-11 w-11 items-center justify-center rounded-2xl school-olive-bg text-sm font-black tracking-wide text-white shadow-md">GS</span>
+<body class="min-h-screen text-slate-900 antialiased">
+    <!-- Navbar -->
+    <header id="site-header" data-scrolled="false" class="fixed top-0 z-50 w-full">
+        <div class="nav-inner mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+            <a href="{{ route('home') }}" class="group flex min-w-0 items-center gap-3">
+                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[color:var(--smkn-gold)] text-sm font-black tracking-wide text-[color:var(--smkn-green-deep)] shadow-lg shadow-black/20 transition group-hover:-rotate-3">GS</span>
                 <span class="min-w-0">
-                    <span class="block truncate text-sm font-extrabold tracking-[0.08em] text-slate-900">GALERI SEKOLAH</span>
-                    <span class="mt-0.5 block truncate text-xs font-medium text-slate-500">SMKN 1 Krangkeng</span>
+                    <span class="block truncate text-sm font-extrabold tracking-[0.1em] text-white">GALERI SEKOLAH</span>
+                    <span class="mt-0.5 block truncate text-xs font-medium text-[color:var(--smkn-gold)]">SMKN 1 Krangkeng</span>
                 </span>
             </a>
 
-            <nav class="hidden items-center gap-1 md:flex" aria-label="Navigasi utama">
-                <a href="{{ route('home') }}" class="rounded-full px-4 py-2.5 text-sm font-semibold school-accent-text transition hover:bg-[#E7F4ED]">Beranda</a>
+            <nav class="flex shrink-0 items-center gap-1 sm:gap-2" aria-label="Navigasi utama">
+                <a href="{{ route('home') }}" class="nav-link hidden rounded-full px-4 py-2.5 text-sm font-semibold text-white/90 transition hover:text-white md:inline-block">Beranda</a>
                 @if (config('events.enabled'))
-                    <a href="{{ route('public.gallery.index') }}" class="rounded-full px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-950">Galeri</a>
+                    <a href="{{ route('public.gallery.index') }}" class="nav-link hidden rounded-full px-4 py-2.5 text-sm font-semibold text-white/90 transition hover:text-white sm:inline-block">Galeri</a>
                 @endif
-                <a href="#kegiatan" class="rounded-full px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-950">Kegiatan</a>
-                <a href="#tentang" class="rounded-full px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-950">Tentang</a>
+                <a href="#kegiatan" class="nav-link hidden rounded-full px-4 py-2.5 text-sm font-semibold text-white/90 transition hover:text-white md:inline-block">Kegiatan</a>
+                <a href="#tentang" class="nav-link hidden rounded-full px-4 py-2.5 text-sm font-semibold text-white/90 transition hover:text-white md:inline-block">Tentang</a>
+
+                {{-- Tombol masuk: icon saja --}}
                 @auth
-                    <a href="{{ route('dashboard') }}" class="ml-2 rounded-full school-accent-bg px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#143E2A]">Dashboard</a>
+                    <a href="{{ route('dashboard') }}" title="Dashboard" aria-label="Dashboard"
+                       class="ml-1 flex h-11 w-11 items-center justify-center rounded-full bg-[color:var(--smkn-gold)] text-[color:var(--smkn-green-deep)] shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                    </a>
                 @else
-                    <a href="{{ url('/login') }}" class="ml-2 rounded-full school-accent-bg px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#143E2A]">Masuk</a>
+                    <a href="{{ route('dashboard') }}" title="Masuk" aria-label="Masuk"
+                       class="ml-1 flex h-11 w-11 items-center justify-center rounded-full bg-[color:var(--smkn-gold)] text-[color:var(--smkn-green-deep)] shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h3a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-3"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
+                    </a>
                 @endauth
             </nav>
-
-            <details class="relative md:hidden">
-                <summary class="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm" aria-label="Buka menu">
-                    <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-                </summary>
-                <nav class="absolute right-0 top-14 flex w-56 flex-col gap-1 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl" aria-label="Navigasi mobile">
-                    <a href="{{ route('home') }}" class="rounded-xl px-4 py-3 text-sm font-semibold school-accent-text hover:bg-[#E7F4ED]">Beranda</a>
-                    @if (config('events.enabled'))
-                        <a href="{{ route('public.gallery.index') }}" class="rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">Galeri</a>
-                    @endif
-                    <a href="#kegiatan" class="rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">Kegiatan</a>
-                    <a href="#tentang" class="rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">Tentang</a>
-                    @auth
-                        <a href="{{ route('dashboard') }}" class="rounded-xl school-accent-bg px-4 py-3 text-sm font-bold text-white">Dashboard</a>
-                    @else
-                        <a href="{{ url('/login') }}" class="rounded-xl school-accent-bg px-4 py-3 text-sm font-bold text-white">Masuk</a>
-                    @endauth
-                </nav>
-            </details>
         </div>
     </header>
 
     <main>
-        <section class="relative overflow-hidden school-page-bg">
-            <div class="pointer-events-none absolute -right-40 -top-44 h-[32rem] w-[32rem] rounded-full school-glow-gold blur-3xl"></div>
-            <div class="pointer-events-none absolute -bottom-48 -left-40 h-[28rem] w-[28rem] rounded-full school-glow-sage blur-3xl"></div>
+        <!-- Hero -->
+        <section class="relative isolate overflow-hidden bg-[color:var(--smkn-green-deep)] pt-24">
+            <div class="absolute inset-0 -z-10">
+                @forelse ($featuredAlbums as $index => $album)
+                    <div class="hero-bg-layer absolute inset-0 transition-opacity duration-700 ease-in-out {{ $index === 0 ? 'opacity-100' : 'opacity-0' }}" data-index="{{ $index }}">
+                        <img src="{{ route('public.gallery.media.file', [$album->event, $album, $album->media->first(), 'thumbnail']) }}"
+                             alt="" aria-hidden="true"
+                             class="h-full w-full object-cover">
+                    </div>
+                @empty
+                @endforelse
+                {{-- Overlay hijau tua + aksen emas --}}
+                <div class="absolute inset-0 {{ count($featuredAlbums) ? 'bg-gradient-to-br from-[color:var(--smkn-green-deep)]/95 via-[color:var(--smkn-green-deep)]/80 to-[color:var(--smkn-green)]/60' : 'bg-gradient-to-br from-[color:var(--smkn-green-deep)] via-[color:var(--smkn-green)] to-[color:var(--smkn-green-deep)]' }}"></div>
+                <div class="dot-pattern absolute inset-0 opacity-60"></div>
+                <div class="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[color:var(--smkn-gold)]/15 blur-3xl"></div>
+                <div class="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[color:var(--smkn-gold)]/70 to-transparent"></div>
+            </div>
 
-            <div class="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14 lg:px-8 lg:py-20">
-                <div class="max-w-xl">
-                    <span class="inline-flex items-center gap-2 rounded-full border school-accent-border-soft bg-white/90 px-3.5 py-2 text-[11px] font-extrabold uppercase tracking-[0.16em] school-accent-text shadow-sm">
-                        <span class="h-2 w-2 rounded-full school-gold-bg"></span>
+            <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-20 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:px-8 lg:pb-28 lg:pt-16">
+                <div class="min-w-0 max-w-2xl text-white">
+                    <span class="inline-flex items-center gap-2 rounded-full border border-[color:var(--smkn-gold)]/40 bg-[color:var(--smkn-gold)]/10 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[color:var(--smkn-gold)]">
+                        <span class="h-1.5 w-1.5 rounded-full bg-[color:var(--smkn-gold)]"></span>
                         Dokumentasi resmi sekolah
                     </span>
-
-                    <h1 class="mt-6 text-[2.65rem] font-black leading-[1.02] tracking-[-0.045em] text-slate-950 sm:text-6xl lg:text-[4.15rem]">
-                        <span class="block">Setiap Momen,</span>
-                        <span class="mt-1 block school-accent-text">Punya Cerita.</span>
+                    <h1 class="font-display mt-6 text-4xl font-black leading-[1.05] sm:text-5xl lg:text-[3.75rem]">
+                        Setiap Momen,<br>
+                        Punya <span class="relative inline-block text-[color:var(--smkn-gold)]">Cerita.<svg class="absolute -bottom-2 left-0 h-3 w-full" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9 Q 50 1 100 6 T 198 4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span>
                     </h1>
-
-                    <p class="mt-6 max-w-lg text-base leading-8 text-slate-600 sm:text-lg">
-                        Mengabadikan perjalanan, kegiatan, prestasi, dan kenangan warga sekolah dalam satu ruang dokumentasi.
+                    <p class="mt-7 max-w-xl text-base leading-7 text-emerald-50/85 sm:text-lg">
+                        Mengabadikan setiap perjalanan, kegiatan, prestasi, dan kenangan warga SMKN 1 Krangkeng dalam satu ruang dokumentasi.
                     </p>
-
-                    <div class="mt-8 flex flex-wrap items-center gap-3">
-                        @if (config('events.enabled'))
-                            <a href="{{ route('public.gallery.index') }}" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full school-accent-bg px-6 py-3 text-sm font-bold text-white shadow-lg school-accent-shadow transition hover:-translate-y-0.5 hover:bg-[#143E2A]">
-                                Jelajahi Galeri
-                                <span aria-hidden="true">→</span>
-                            </a>
-                        @else
-                            <a href="#kegiatan" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full school-accent-bg px-6 py-3 text-sm font-bold text-white shadow-lg school-accent-shadow transition hover:-translate-y-0.5 hover:bg-[#143E2A]">
-                                Jelajahi Kegiatan
-                                <span aria-hidden="true">→</span>
-                            </a>
-                        @endif
-                        <a href="#tentang" class="inline-flex min-h-12 items-center justify-center rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-bold text-slate-700 transition hover:border-[#C5DCCB] hover:bg-[#E7F4ED] hover:text-[#143E2A]">
+                    <div class="mt-9 flex flex-wrap items-center gap-3">
+                        <a href="#kegiatan" class="group inline-flex items-center gap-2 rounded-full bg-[color:var(--smkn-gold)] px-7 py-3.5 text-sm font-extrabold text-[color:var(--smkn-green-deep)] shadow-xl shadow-black/25 transition hover:-translate-y-0.5 hover:bg-white">
+                            Jelajahi Galeri
+                            <span aria-hidden="true" class="transition group-hover:translate-x-1">→</span>
+                        </a>
+                        <a href="#tentang" class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/5 px-7 py-3.5 text-sm font-bold text-white backdrop-blur transition hover:border-[color:var(--smkn-gold)]/60 hover:bg-white/10">
                             Tentang Kami
                         </a>
                     </div>
-
-                    <div class="mt-9 flex items-center gap-3 text-sm text-slate-500">
-                        <span class="flex h-9 w-9 items-center justify-center rounded-xl school-olive-soft school-accent-text">
-                            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17.5h7M17.5 14v7"/></svg>
-                        </span>
-                        <span>Kenangan sekolah, tersimpan dalam satu galeri.</span>
-                    </div>
                 </div>
 
-                <div class="min-w-0">
-                    @if ($featuredAlbums->isNotEmpty())
-                        <div class="relative">
-                            <div id="album-carousel" class="relative h-[330px] overflow-hidden rounded-[1.75rem] bg-slate-200 shadow-2xl shadow-slate-900/15 sm:h-[420px] lg:h-[470px]" aria-roledescription="carousel" aria-label="Album pilihan sekolah">
-                                @foreach ($featuredAlbums as $index => $album)
-                                    @php
-                                        $cover = $album->media->first();
-                                    @endphp
-                                    <article class="gallery-slide {{ $index === 0 ? 'is-active' : '' }}" data-gallery-slide="{{ $index }}" aria-hidden="{{ $index === 0 ? 'false' : 'true' }}">
-                                        <a href="{{ route('public.gallery.album', [$album->event, $album]) }}" class="group absolute inset-0 block" tabindex="{{ $index === 0 ? '0' : '-1' }}">
-                                            <img
-                                                src="{{ route('public.gallery.media.file', [$album->event, $album, $cover, 'thumbnail']) }}"
-                                                alt="{{ $cover?->caption ?: ($cover?->title ?: 'Dokumentasi '.$album->title) }}"
-                                                class="h-full w-full object-cover transition duration-700 group-hover:scale-[1.025]"
-                                                loading="{{ $index === 0 ? 'eager' : 'lazy' }}"
-                                                @if ($index === 0) fetchpriority="high" @endif
-                                            >
-                                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/15 to-slate-950/5"></div>
+                <div class="relative min-w-0">
+                    <div class="lg:h-[480px]">
+                        <div id="album-carousel">
+                            @forelse ($featuredAlbums as $index => $album)
+                                <article class="slide relative flex flex-col justify-end overflow-hidden rounded-[2rem] border border-white/15 bg-[color:var(--smkn-green-deep)] p-5 shadow-2xl shadow-black/40 sm:p-8" data-index="{{ $index }}" data-active="{{ $index === 0 ? 'true' : 'false' }}">
+                                    <img src="{{ route('public.gallery.media.file', [$album->event, $album, $album->media->first(), 'thumbnail']) }}"
+                                         alt="{{ $album->media->first()->caption ?: ($album->media->first()->title ?: 'Dokumentasi kegiatan sekolah') }}"
+                                         class="absolute inset-0 h-full w-full object-cover">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-[color:var(--smkn-green-deep)] via-[color:var(--smkn-green-deep)]/40 to-transparent"></div>
+                                    <div class="absolute left-0 top-0 h-1.5 w-24 rounded-br-full bg-[color:var(--smkn-gold)]"></div>
 
-                                            <div class="absolute inset-x-5 top-5 flex items-center justify-between gap-3 sm:inset-x-7 sm:top-7">
-                                                <span class="rounded-full border border-white/25 bg-slate-950/35 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-white backdrop-blur-md">Album pilihan</span>
-                                                <span class="rounded-full bg-white/90 px-3 py-1.5 text-xs font-bold text-slate-800 shadow-sm">{{ sprintf('%02d', $index + 1) }} / {{ sprintf('%02d', $featuredAlbums->count()) }}</span>
-                                            </div>
-
-                                            <div class="absolute inset-x-5 bottom-6 text-left text-white sm:inset-x-7 sm:bottom-8">
-                                                <p class="text-xs font-semibold text-[#F4C84A]">{{ $album->event->title }}</p>
-                                                <h2 class="mt-2 max-w-[18ch] text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">{{ $album->title }}</h2>
-                                                <p class="mt-2 text-sm text-white/75">{{ $album->created_at?->translatedFormat('d F Y') }}</p>
-                                                <span class="mt-5 inline-flex items-center gap-2 text-sm font-bold text-white">
-                                                    Lihat album <span aria-hidden="true" class="transition group-hover:translate-x-1">→</span>
-                                                </span>
-                                            </div>
-                                        </a>
-                                    </article>
-                                @endforeach
-
-                                @if ($featuredAlbums->count() > 1)
-                                    <div class="absolute bottom-5 right-5 z-10 flex gap-2 sm:bottom-7 sm:right-7">
-                                        <button type="button" id="album-prev" class="flex h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-slate-950/45 text-white backdrop-blur transition hover:bg-slate-950/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-white" aria-label="Album sebelumnya">
-                                            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-                                        </button>
-                                        <button type="button" id="album-next" class="flex h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-slate-950/45 text-white backdrop-blur transition hover:bg-slate-950/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-white" aria-label="Album berikutnya">
-                                            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-                                        </button>
+                                    <div class="relative flex items-end justify-between gap-4 text-white">
+                                        <div class="min-w-0">
+                                            <p class="text-[10px] font-extrabold uppercase tracking-[0.22em] text-[color:var(--smkn-gold)]">Album terbaru</p>
+                                            <p class="mt-2 line-clamp-2 text-xl font-extrabold leading-tight sm:text-2xl">{{ $album->title }}</p>
+                                            <p class="mt-1.5 truncate text-sm text-white/75">{{ $album->event->title }}</p>
+                                            <p class="text-xs text-white/55">{{ $album->created_at?->format('d M Y') }}</p>
+                                        </div>
+                                        <p class="hidden shrink-0 text-5xl font-black leading-none tabular-nums text-white/15 sm:block">{{ sprintf('%02d', $index + 1) }}</p>
                                     </div>
-                                @endif
-                            </div>
-
-                            @if ($featuredAlbums->count() > 1)
-                                <div id="album-dots" class="mt-5 flex items-center justify-center gap-2" aria-label="Pilih album">
-                                    @foreach ($featuredAlbums as $index => $album)
-                                        <button type="button" class="gallery-dot h-2.5 w-2.5 rounded-full bg-slate-300 transition-all duration-300 hover:bg-[#1F5C3D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F5C3D] focus-visible:ring-offset-2" data-gallery-dot="{{ $index }}" aria-label="Tampilkan album {{ $index + 1 }}" aria-current="{{ $index === 0 ? 'true' : 'false' }}"></button>
-                                    @endforeach
+                                </article>
+                            @empty
+                                <div class="flex min-h-[320px] items-center justify-center rounded-[2rem] border border-white/15 bg-white/5 backdrop-blur lg:h-[480px]">
+                                    <div class="px-6 text-center text-white">
+                                        <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[color:var(--smkn-gold)]/15 text-[color:var(--smkn-gold)]">
+                                            <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg>
+                                        </div>
+                                        <p class="text-lg font-semibold">Belum ada album dipublikasikan</p>
+                                        <p class="mt-1 text-sm text-white/60">Album akan tampil setelah memiliki dokumentasi yang disetujui.</p>
+                                    </div>
                                 </div>
-                            @endif
+                            @endforelse
                         </div>
-                    @else
-                        <div class="flex h-[330px] flex-col items-center justify-center rounded-[1.75rem] border border-dashed school-accent-border-soft bg-white px-6 text-center shadow-xl shadow-stone-900/5 sm:h-[420px] lg:h-[470px]">
-                            <span class="flex h-16 w-16 items-center justify-center rounded-2xl school-accent-soft school-accent-text">
-                                <svg viewBox="0 0 24 24" class="h-8 w-8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
-                            </span>
-                            <h2 class="mt-5 text-xl font-bold text-slate-900">Album pilihan segera hadir</h2>
-                            <p class="mt-2 max-w-sm text-sm leading-6 text-slate-500">Dokumentasi yang sudah disetujui dan dipublikasikan akan tampil di bagian ini.</p>
+                    </div>
+
+                    @if (count($featuredAlbums) > 1)
+                        <div class="mt-5 flex items-center justify-between">
+                            <div id="carousel-dots" class="flex gap-2">
+                                @foreach ($featuredAlbums as $index => $album)
+                                    <button type="button" data-dot="{{ $index }}" class="h-2.5 rounded-full transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--smkn-gold)] {{ $index === 0 ? 'w-8 bg-[color:var(--smkn-gold)]' : 'w-2.5 bg-white/40 hover:bg-white' }}" aria-label="Pilih album {{ $index + 1 }}" aria-selected="{{ $index === 0 ? 'true' : 'false' }}"></button>
+                                @endforeach
+                            </div>
+                            <div class="flex gap-2">
+                                <button type="button" id="prev-btn" class="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/5 text-white backdrop-blur transition hover:border-[color:var(--smkn-gold)] hover:bg-[color:var(--smkn-gold)] hover:text-[color:var(--smkn-green-deep)]" aria-label="Album sebelumnya">
+                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+                                </button>
+                                <button type="button" id="next-btn" class="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/5 text-white backdrop-blur transition hover:border-[color:var(--smkn-gold)] hover:bg-[color:var(--smkn-gold)] hover:text-[color:var(--smkn-green-deep)]" aria-label="Album berikutnya">
+                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+                                </button>
+                            </div>
                         </div>
                     @endif
                 </div>
             </div>
         </section>
 
-        <section id="kegiatan" class="scroll-mt-24 py-16 sm:py-20">
+        <!-- Kegiatan Terbaru -->
+        <section id="kegiatan" class="scroll-mt-20 py-16 sm:py-24">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="flex flex-wrap items-end justify-between gap-4">
                     <div>
-                        <p class="text-xs font-extrabold uppercase tracking-[0.18em] school-accent-text">Cerita dari sekolah</p>
-                        <h2 class="mt-2 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">Kegiatan Terbaru</h2>
-                        <p class="mt-3 max-w-xl text-sm leading-6 text-slate-500 sm:text-base">Lihat kembali kegiatan dan momen yang telah dibagikan oleh sekolah.</p>
+                        <p class="flex items-center gap-3 text-[11px] font-extrabold uppercase tracking-[0.22em] text-[color:var(--smkn-green)]">
+                            <span class="h-0.5 w-8 rounded bg-[color:var(--smkn-gold)]"></span>
+                            Arsip sekolah
+                        </p>
+                        <h2 class="font-display mt-3 text-3xl font-black text-[color:var(--smkn-green-deep)] sm:text-4xl">Kegiatan Terbaru</h2>
+                        <p class="mt-2 text-sm text-slate-500 sm:text-base">Dokumentasi kegiatan yang telah dipublikasikan.</p>
                     </div>
-                    @if (config('events.enabled'))
-                        <a href="{{ route('public.gallery.index') }}" class="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-[#C5DCCB] hover:bg-[#E7F4ED] hover:text-[#1F5C3D]">Semua galeri <span aria-hidden="true">→</span></a>
-                    @endif
+                    <span class="rounded-full border border-[color:var(--smkn-gold)]/60 bg-[color:var(--smkn-gold)]/15 px-4 py-2 text-xs font-bold text-[color:var(--smkn-green-deep)]">{{ count($recentEvents) }} kegiatan</span>
                 </div>
 
-                <div class="mt-9 grid min-w-0 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                <div class="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
                     @forelse ($recentEvents as $event)
                         @php
                             $coverAlbum = $event->albums->first(fn ($album) => $album->media->isNotEmpty());
                             $coverMedia = $coverAlbum?->media->first();
                         @endphp
-                        <article class="group flex min-w-0 flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/10">
-                            <a href="{{ route('public.gallery.event', $event) }}" class="relative block aspect-[16/10] overflow-hidden bg-gradient-to-br from-[#E9E4D8] to-slate-200">
-                                @if ($coverMedia && $coverAlbum)
+                        <article class="group flex min-w-0 flex-col overflow-hidden rounded-[1.75rem] border border-[color:var(--smkn-green)]/10 bg-white shadow-sm shadow-[color:var(--smkn-green-deep)]/5 transition duration-300 hover:-translate-y-1.5 hover:border-[color:var(--smkn-gold)]/70 hover:shadow-xl hover:shadow-[color:var(--smkn-green-deep)]/15">
+                            <a href="{{ route('public.gallery.event', $event) }}" class="relative block aspect-[16/10] overflow-hidden bg-[color:var(--smkn-green-soft)]">
+                                @if ($coverMedia)
                                     <img src="{{ route('public.gallery.media.file', [$event, $coverAlbum, $coverMedia, 'thumbnail']) }}"
                                          alt="{{ $coverMedia->caption ?: ($coverMedia->title ?: 'Dokumentasi '.$event->title) }}"
-                                         class="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                                         loading="lazy">
+                                         loading="lazy"
+                                         class="h-full w-full object-cover transition duration-700 group-hover:scale-105">
                                 @else
-                                    <div class="absolute inset-0 bg-gradient-to-br from-[#E9E4D8] via-[#E7F4ED] to-slate-200"></div>
-                                    <span class="absolute bottom-4 left-5 text-7xl font-black tracking-tighter text-[#143E2A]/10">GS</span>
+                                    <div class="absolute inset-0 bg-[radial-gradient(circle_at_75%_25%,_rgba(244,200,74,.35),_transparent_35%),linear-gradient(135deg,#E7F4ED,#bfe3cf)]"></div>
+                                    <span class="absolute bottom-3 left-5 text-7xl font-black tracking-tighter text-[color:var(--smkn-green)]/15">GS</span>
                                 @endif
-                                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-transparent"></div>
+                                <div class="absolute inset-0 bg-gradient-to-t from-[color:var(--smkn-green-deep)]/85 via-[color:var(--smkn-green-deep)]/10 to-transparent"></div>
+                                <div class="absolute inset-x-4 top-4 flex items-center justify-between gap-2">
+                                    <span class="rounded-full bg-[color:var(--smkn-gold)] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[color:var(--smkn-green-deep)] shadow-sm">Publik</span>
+                                    <span class="rounded-full bg-[color:var(--smkn-green-deep)]/55 px-3 py-1.5 text-[10px] font-semibold text-white backdrop-blur">{{ $event->status === 'open' ? 'Sedang dibuka' : 'Arsip kegiatan' }}</span>
+                                </div>
                                 <div class="absolute inset-x-5 bottom-5">
-                                    <p class="text-xs font-semibold text-[#F4C84A]">{{ $event->starts_at?->translatedFormat('d F Y') ?? 'Dokumentasi sekolah' }}</p>
-                                    <h3 class="mt-1 line-clamp-2 text-xl font-extrabold leading-tight text-white">{{ $event->title }}</h3>
+                                    <p class="text-xs font-semibold text-[color:var(--smkn-gold)]">{{ $event->starts_at?->format('d M Y') ?? 'Dokumentasi sekolah' }}</p>
+                                    <h3 class="mt-1 line-clamp-2 text-xl font-extrabold leading-tight tracking-tight text-white">{{ $event->title }}</h3>
                                 </div>
                             </a>
+
                             <div class="flex flex-1 flex-col p-5">
-                                <p class="line-clamp-2 text-sm leading-6 text-slate-600">{{ $event->description ?: 'Dokumentasi kegiatan warga sekolah.' }}</p>
+                                <p class="line-clamp-2 min-h-12 text-sm leading-6 text-slate-600">
+                                    {{ $event->description ?: 'Dokumentasi kegiatan SMKN 1 Krangkeng.' }}
+                                </p>
                                 <div class="mt-5 flex items-center justify-between gap-3 border-t border-slate-100 pt-4 text-xs font-medium text-slate-500">
                                     <span>{{ $event->albums->count() }} album</span>
                                     <span>{{ number_format($event->albums->sum('public_media_count'), 0, ',', '.') }} dokumentasi</span>
                                 </div>
-                                <a href="{{ route('public.gallery.event', $event) }}" class="mt-4 inline-flex items-center justify-between rounded-xl bg-slate-100 px-4 py-3 text-sm font-bold text-slate-800 transition hover:bg-[#1F5C3D] hover:text-white">
-                                    Lihat kegiatan <span aria-hidden="true">→</span>
+                                <a href="{{ route('public.gallery.event', $event) }}" class="mt-4 inline-flex items-center justify-between rounded-xl bg-[color:var(--smkn-green)] px-4 py-3 text-sm font-bold text-white transition hover:bg-[color:var(--smkn-green-deep)]">
+                                    Lihat kegiatan
+                                    <span aria-hidden="true" class="text-lg leading-none text-[color:var(--smkn-gold)] transition group-hover:translate-x-1">→</span>
                                 </a>
                             </div>
                         </article>
                     @empty
-                        <div class="col-span-full rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
-                            <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl school-accent-soft text-2xl school-accent-text">◎</span>
+                        <div class="col-span-full rounded-[1.75rem] border border-dashed border-[color:var(--smkn-green)]/30 bg-white px-6 py-16 text-center">
+                            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[color:var(--smkn-green-soft)] text-2xl text-[color:var(--smkn-green)]">◎</div>
                             <h3 class="mt-5 text-lg font-bold text-slate-900">Belum ada kegiatan publik</h3>
-                            <p class="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-500">Kegiatan akan tampil setelah diatur menjadi publik dan memiliki dokumentasi yang sudah disetujui serta dipublikasikan.</p>
+                            <p class="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-500">
+                                Kegiatan akan tampil di sini setelah diatur menjadi Publik dan memiliki foto atau video yang telah disetujui serta dipublikasikan.
+                            </p>
                         </div>
                     @endforelse
                 </div>
+
+                @if (config('events.enabled'))
+                    <div class="mt-10 text-center">
+                        <a href="{{ route('public.gallery.index') }}" class="inline-flex items-center gap-2 rounded-full border-2 border-[color:var(--smkn-green)] px-7 py-3 text-sm font-bold text-[color:var(--smkn-green)] transition hover:bg-[color:var(--smkn-green)] hover:text-white">
+                            Lihat semua kegiatan <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
+                @endif
             </div>
         </section>
 
-        <section id="tentang" class="scroll-mt-24 border-y border-slate-200 bg-white py-16 sm:py-20">
-            <div class="mx-auto grid max-w-7xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-[0.7fr_1.3fr] lg:px-8">
-                <div>
-                    <p class="text-xs font-extrabold uppercase tracking-[0.18em] school-accent-text">Tentang kami</p>
-                    <h2 class="mt-3 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">Menyimpan cerita, merawat kenangan.</h2>
-                </div>
-                <div class="max-w-3xl text-sm leading-7 text-slate-600 sm:text-base">
-                    <p>Galeri Sekolah SMKN 1 Krangkeng adalah ruang dokumentasi digital untuk mengabadikan perjalanan, kegiatan, prestasi, dan karya warga sekolah.</p>
-                    <p class="mt-4">Melalui galeri ini, dokumentasi yang telah ditinjau dan dipublikasikan dapat dinikmati oleh siswa, orang tua, alumni, dan masyarakat.</p>
-                </div>
+        <!-- Tentang Galeri -->
+        <section id="tentang" class="relative isolate scroll-mt-20 overflow-hidden bg-[color:var(--smkn-green-deep)] py-16 text-white sm:py-24">
+            <div class="dot-pattern absolute inset-0 -z-10 opacity-50"></div>
+            <div class="absolute -bottom-32 -left-24 -z-10 h-96 w-96 rounded-full bg-[color:var(--smkn-gold)]/10 blur-3xl"></div>
+            <div class="mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
+                <span class="inline-flex items-center gap-2 rounded-full border border-[color:var(--smkn-gold)]/40 bg-[color:var(--smkn-gold)]/10 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[color:var(--smkn-gold)]">
+                    Tentang Galeri
+                </span>
+                <h2 class="font-display mt-6 text-3xl font-black sm:text-5xl">Setiap Momen, Punya <span class="text-[color:var(--smkn-gold)]">Cerita.</span></h2>
+                <div class="mx-auto mt-6 h-1 w-16 rounded-full bg-[color:var(--smkn-gold)]"></div>
+                <p class="mt-8 text-base leading-8 text-emerald-50/85">
+                    Galeri Sekolah SMKN 1 Krangkeng adalah ruang dokumentasi digital yang mengabadikan setiap perjalanan, kegiatan, prestasi, dan kenangan warga sekolah. Semua dokumentasi diproses, ditinjau, dan dipublikasikan dengan standar kualitas tinggi agar dapat dinikmati oleh publik secara luas.
+                </p>
+                <p class="mt-4 text-base leading-8 text-emerald-50/70">
+                    Kami percaya bahwa setiap momen berharga layak untuk diingat dan dibagikan. Melalui galeri ini, kami berkomitmen menjaga integritas dokumentasi sekolah dengan proses editorial yang ketat dan penuh tanggung jawab.
+                </p>
             </div>
         </section>
     </main>
 
-    <footer class="bg-slate-950 py-9 text-white">
-        <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 text-center sm:flex-row sm:px-6 sm:text-left lg:px-8">
-            <div>
-                <p class="text-sm font-bold">Galeri Sekolah · SMKN 1 Krangkeng</p>
-                <p class="mt-1 text-xs text-slate-400">Dokumentasi kegiatan dan karya warga sekolah</p>
-            </div>
-            <p class="text-xs text-slate-500">© {{ date('Y') }} SMKN 1 Krangkeng</p>
+    <!-- Footer -->
+    <footer class="bg-[color:var(--smkn-green-deep)] pb-10 pt-2 text-center">
+        <div class="mx-auto max-w-7xl border-t border-[color:var(--smkn-gold)]/25 px-4 pt-8 sm:px-6 lg:px-8">
+            <p class="text-sm font-bold text-white">Galeri Sekolah · <span class="text-[color:var(--smkn-gold)]">SMKN 1 Krangkeng</span></p>
+            <p class="mt-1 text-xs text-white/55">Dokumentasi kegiatan dan karya warga sekolah</p>
+            <p class="mt-4 text-xs text-white/35">© {{ date('Y') }} SMKN 1 Krangkeng. All rights reserved.</p>
         </div>
     </footer>
 
     <script>
-    (() => {
+    (function () {
         'use strict';
 
-        const carousel = document.getElementById('album-carousel');
-        if (!carousel) return;
+        // Navbar berubah setelah scroll
+        const header = document.getElementById('site-header');
+        const onScroll = () => header.setAttribute('data-scrolled', window.scrollY > 24 ? 'true' : 'false');
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
 
-        const slides = Array.from(carousel.querySelectorAll('[data-gallery-slide]'));
-        const dots = Array.from(document.querySelectorAll('[data-gallery-dot]'));
-        const previous = document.getElementById('album-prev');
-        const next = document.getElementById('album-next');
-        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const container = document.getElementById('album-carousel');
+        const cards = Array.from(document.querySelectorAll('#album-carousel > .slide'));
+        const bgLayers = Array.from(document.querySelectorAll('.hero-bg-layer'));
+        const dots = Array.from(document.querySelectorAll('#carousel-dots button'));
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
 
-        if (slides.length < 2) return;
+        if (!cards.length) return;
 
+        const isDesktop = () => window.matchMedia('(min-width: 1024px)').matches;
+        const interval = 5000;
         let activeIndex = 0;
-        let timer = null;
-        let isPaused = false;
-        const intervalMs = 6500;
+        let autoplayTimer = null;
 
-        const showSlide = (requestedIndex) => {
-            activeIndex = (requestedIndex + slides.length) % slides.length;
-
-            slides.forEach((slide, index) => {
-                const active = index === activeIndex;
-                slide.classList.toggle('is-active', active);
-                slide.setAttribute('aria-hidden', active ? 'false' : 'true');
-
-                const link = slide.querySelector('a');
-                if (link) link.tabIndex = active ? 0 : -1;
-            });
-
-            dots.forEach((dot, index) => {
-                dot.setAttribute('aria-current', index === activeIndex ? 'true' : 'false');
-            });
-        };
-
-        const stopAutoplay = () => {
-            if (timer !== null) {
-                window.clearInterval(timer);
-                timer = null;
+        const schedule = () => {
+            clearTimeout(autoplayTimer);
+            if (!prefersReducedMotion && cards.length > 1) {
+                autoplayTimer = setTimeout(() => go(activeIndex + 1), interval);
             }
         };
 
-        const startAutoplay = () => {
-            stopAutoplay();
-            if (reducedMotion || isPaused || document.hidden) return;
-            timer = window.setInterval(() => showSlide(activeIndex + 1), intervalMs);
+        const go = (index, fromScroll = false) => {
+            activeIndex = (index + cards.length) % cards.length;
+
+            cards.forEach((card, i) => card.setAttribute('data-active', i === activeIndex ? 'true' : 'false'));
+
+            bgLayers.forEach((layer, i) => {
+                layer.classList.toggle('opacity-100', i === activeIndex);
+                layer.classList.toggle('opacity-0', i !== activeIndex);
+            });
+
+            dots.forEach((dot, i) => {
+                const on = i === activeIndex;
+                dot.classList.toggle('w-8', on);
+                dot.classList.toggle('bg-[color:var(--smkn-gold)]', on);
+                dot.classList.toggle('w-2.5', !on);
+                dot.classList.toggle('bg-white/40', !on);
+                dot.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+
+            // Mobile/tablet: geser carousel ke kartu aktif
+            if (!isDesktop() && !fromScroll) {
+                const card = cards[activeIndex];
+                container.scrollTo({
+                    left: card.offsetLeft - (container.clientWidth - card.clientWidth) / 2,
+                    behavior: prefersReducedMotion ? 'auto' : 'smooth',
+                });
+            }
+
+            schedule();
         };
 
-        previous?.addEventListener('click', () => {
-            showSlide(activeIndex - 1);
-            startAutoplay();
-        });
+        prevBtn?.addEventListener('click', () => go(activeIndex - 1));
+        nextBtn?.addEventListener('click', () => go(activeIndex + 1));
+        dots.forEach((dot) => dot.addEventListener('click', () => go(parseInt(dot.dataset.dot, 10))));
 
-        next?.addEventListener('click', () => {
-            showSlide(activeIndex + 1);
-            startAutoplay();
-        });
+        // Sinkronkan indikator saat pengguna menggeser manual di mobile
+        let scrollTimer = null;
+        container.addEventListener('scroll', () => {
+            if (isDesktop()) return;
+            clearTimeout(scrollTimer);
+            scrollTimer = setTimeout(() => {
+                const center = container.scrollLeft + container.clientWidth / 2;
+                let nearest = 0, best = Infinity;
+                cards.forEach((card, i) => {
+                    const d = Math.abs(card.offsetLeft + card.clientWidth / 2 - center);
+                    if (d < best) { best = d; nearest = i; }
+                });
+                if (nearest !== activeIndex) go(nearest, true);
+            }, 120);
+        }, { passive: true });
 
-        dots.forEach((dot) => {
-            dot.addEventListener('click', () => {
-                const index = Number.parseInt(dot.dataset.galleryDot || '', 10);
-                if (Number.isInteger(index)) showSlide(index);
-                startAutoplay();
-            });
-        });
+        // Jeda autoplay saat hover/fokus
+        ['mouseenter', 'focusin', 'touchstart'].forEach((ev) => container.addEventListener(ev, () => clearTimeout(autoplayTimer), { passive: true }));
+        ['mouseleave', 'focusout'].forEach((ev) => container.addEventListener(ev, schedule));
 
-        carousel.addEventListener('mouseenter', () => {
-            isPaused = true;
-            stopAutoplay();
-        });
-
-        carousel.addEventListener('mouseleave', () => {
-            isPaused = false;
-            startAutoplay();
-        });
-
-        carousel.addEventListener('focusin', stopAutoplay);
-        carousel.addEventListener('focusout', (event) => {
-            if (!carousel.contains(event.relatedTarget)) startAutoplay();
-        });
-
-        document.addEventListener('visibilitychange', startAutoplay);
-        showSlide(0);
-        startAutoplay();
+        schedule();
     })();
     </script>
 </body>
