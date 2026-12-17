@@ -14,6 +14,9 @@
             --school-green: #1F5C3D;
             --school-green-soft: #E7F4ED;
             --school-gold: #F4C84A;
+            --school-gold-soft: #FFF7DC;
+            --school-green-deep: #0D2B1D;
+            --school-crest-gray: #A6A6A8;
             --school-ink: #292D29;
             --school-muted: #777C75;
             --school-line: #E7EAE5;
@@ -28,6 +31,21 @@
         .app-sidebar {
             background: #fff;
             border-right: 1px solid var(--school-line);
+        }
+
+        .app-sidebar > div:first-child {
+            position: relative;
+        }
+
+        .app-sidebar > div:first-child::after {
+            position: absolute;
+            right: 1.25rem;
+            bottom: -1px;
+            left: 1.25rem;
+            height: 2px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--school-green) 0 58%, var(--school-gold) 58% 100%);
+            content: "";
         }
 
         .app-brand-mark {
@@ -67,6 +85,7 @@
             background: var(--school-green-soft);
             color: var(--school-green);
             font-weight: 650;
+            box-shadow: inset 0 0 0 1px rgba(31, 92, 61, .05);
         }
 
         .app-nav-link.is-active::before {
@@ -106,7 +125,8 @@
 
         .app-topbar {
             border-bottom: 1px solid var(--school-line);
-            background: rgba(255,255,255,.96);
+            background: rgba(255,255,255,.98);
+            box-shadow: inset 0 -2px 0 rgba(244, 200, 74, .36);
         }
 
         .app-mobile-menu {
@@ -214,7 +234,7 @@
 
         <div class="mt-auto border-t border-[#E7E8E2] p-4">
             <div class="flex min-w-0 items-center gap-3">
-                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E7F4ED] text-sm font-bold text-[#1F5C3D]">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#DADDD9] bg-[#F1F2EF] text-sm font-bold text-[#1F5C3D]">
                     {{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($layoutUser->name, 0, 1)) }}
                 </span>
                 <span class="min-w-0">
