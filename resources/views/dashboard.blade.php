@@ -22,12 +22,61 @@
                 <p class="mt-2 text-sm text-[#777A70]">Pilih ruang kerja yang ingin Anda buka.</p>
             </div>
             <div class="text-xs text-[#7A827B]">
-                <span class="font-medium text-[#586448]">{{ $user->account_status === 'active' ? 'Akun aktif' : \Illuminate\Support\Str::headline($user->account_status) }}</span>
+                <span class="font-medium text-[#1F5C3D]">{{ $user->account_status === 'active' ? 'Akun aktif' : \Illuminate\Support\Str::headline($user->account_status) }}</span>
                 <span class="mx-1.5 text-[#D4D0C7]">·</span>
                 <span>{{ '@'.$user->username }}</span>
             </div>
         </div>
     </section>
+
+
+    @if ($accountStats !== null || $albumCount !== null)
+        <section aria-labelledby="dashboard-summary-heading">
+            <div class="mb-4">
+                <h3 id="dashboard-summary-heading" class="text-sm font-semibold text-[#303832]">Ringkasan</h3>
+                <p class="mt-1 text-xs text-[#858D86]">Data akun dan album di Galeri Sekolah.</p>
+            </div>
+
+            <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                @if ($accountStats !== null)
+                    <a href="{{ route('admin.accounts.index', ['status' => 'active']) }}"
+                       class="group rounded-xl border border-[#E4E8E3] bg-white px-5 py-4 transition-colors hover:border-[#B9CEBF]">
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-xs font-medium text-[#6F786F]">Akun aktif</span>
+                            <span class="h-2 w-2 rounded-full bg-[#1F5C3D]" aria-hidden="true"></span>
+                        </div>
+                        <p class="mt-3 text-3xl font-semibold tracking-tight tabular-nums text-[#1F5C3D]">{{ number_format($accountStats['active']) }}</p>
+                        <p class="mt-1 text-xs text-[#858D86]">Akun yang sudah dapat digunakan</p>
+                    </a>
+
+                    <a href="{{ route('admin.accounts.index', ['status' => 'pending']) }}"
+                       class="group rounded-xl border border-[#E4E8E3] bg-white px-5 py-4 transition-colors hover:border-[#D9C98C]">
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-xs font-medium text-[#6F786F]">Menunggu aktivasi</span>
+                            <span class="h-2 w-2 rounded-full bg-[#F4C84A]" aria-hidden="true"></span>
+                        </div>
+                        <p class="mt-3 text-3xl font-semibold tracking-tight tabular-nums text-[#3C433D]">{{ number_format($accountStats['pending']) }}</p>
+                        <p class="mt-1 text-xs text-[#858D86]">Akun yang belum aktif</p>
+                    </a>
+                @endif
+
+                @if ($albumCount !== null)
+                    <div class="rounded-xl border border-[#E4E8E3] bg-white px-5 py-4">
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-xs font-medium text-[#6F786F]">{{ $canViewAllEvents ? 'Total album dibuat' : 'Album kegiatan saya' }}</span>
+                            <svg class="h-4 w-4 text-[#1F5C3D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m3 16 5-5 4 4 3-3 6 6"/>
+                                <circle cx="8.5" cy="8.5" r="1.5"/>
+                            </svg>
+                        </div>
+                        <p class="mt-3 text-3xl font-semibold tracking-tight tabular-nums text-[#1F5C3D]">{{ number_format($albumCount) }}</p>
+                        <p class="mt-1 text-xs text-[#858D86]">{{ $canViewAllEvents ? 'Album yang sudah tercatat di sekolah' : 'Album pada kegiatan yang ditugaskan kepada Anda' }}</p>
+                    </div>
+                @endif
+            </div>
+        </section>
+    @endif
 
     <section>
         <div class="mb-4">
@@ -41,48 +90,48 @@
                    class="group flex min-h-[174px] flex-col rounded-xl border border-[#EAE8E2] bg-white p-5 transition-colors hover:border-[#C9B9A8]">
                     <div class="flex items-center justify-between">
                         <span class="text-[10px] font-semibold uppercase tracking-[.14em] text-[#898B80]">Dokumentasi</span>
-                        <svg class="h-[18px] w-[18px] text-[#777E62] transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                        <svg class="h-[18px] w-[18px] text-[#66816D] transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
                     </div>
                     <h4 class="mt-5 text-[15px] font-semibold text-[#343B35]">Kegiatan sekolah</h4>
                     <p class="mt-1.5 max-w-[32ch] text-xs leading-5 text-[#818981]">Buka kegiatan yang Anda kelola atau yang ditugaskan kepada akun Anda.</p>
-                    <span class="mt-auto pt-5 text-xs font-medium text-[#315B43]">Lihat kegiatan</span>
+                    <span class="mt-auto pt-5 text-xs font-medium text-[#1F5C3D]">Lihat kegiatan</span>
                 </a>
             @endif
 
             @can('users.view')
                 <a href="{{ route('admin.accounts.index') }}"
-                   class="group flex min-h-[174px] flex-col rounded-xl border border-[#E4E8E3] bg-white p-5 transition-colors hover:border-[#BCCDBF]">
+                   class="group flex min-h-[174px] flex-col rounded-xl border border-[#E4E8E3] bg-white p-5 transition-colors hover:border-[#B9CEBF]">
                     <div class="flex items-center justify-between">
                         <span class="text-[10px] font-semibold uppercase tracking-[.14em] text-[#929A92]">Administrasi</span>
                         <svg class="h-[18px] w-[18px] text-[#7A8B7D] transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
                     </div>
                     <h4 class="mt-5 text-[15px] font-semibold text-[#343B35]">Manajemen akun</h4>
                     <p class="mt-1.5 max-w-[32ch] text-xs leading-5 text-[#818981]">Kelola akun pengguna, aktivasi, dan verifikasi identitas.</p>
-                    <span class="mt-auto pt-5 text-xs font-medium text-[#315B43]">Kelola akun</span>
+                    <span class="mt-auto pt-5 text-xs font-medium text-[#1F5C3D]">Kelola akun</span>
                 </a>
             @endcan
 
             <a href="{{ route('profile.edit') }}"
-               class="group flex min-h-[174px] flex-col rounded-xl border border-[#E4E8E3] bg-white p-5 transition-colors hover:border-[#BCCDBF]">
+               class="group flex min-h-[174px] flex-col rounded-xl border border-[#E4E8E3] bg-white p-5 transition-colors hover:border-[#B9CEBF]">
                 <div class="flex items-center justify-between">
                     <span class="text-[10px] font-semibold uppercase tracking-[.14em] text-[#929A92]">Akun</span>
                     <svg class="h-[18px] w-[18px] text-[#7A8B7D] transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
                 </div>
                 <h4 class="mt-5 text-[15px] font-semibold text-[#343B35]">Profil saya</h4>
                 <p class="mt-1.5 max-w-[32ch] text-xs leading-5 text-[#818981]">Periksa dan perbarui informasi profil akun Anda.</p>
-                <span class="mt-auto pt-5 text-xs font-medium text-[#315B43]">Buka profil</span>
+                <span class="mt-auto pt-5 text-xs font-medium text-[#1F5C3D]">Buka profil</span>
             </a>
 
             @if (config('events.enabled'))
                 <a href="{{ route('public.gallery.index') }}"
-                   class="group flex min-h-[174px] flex-col rounded-xl border border-[#E4E8E3] bg-white p-5 transition-colors hover:border-[#BCCDBF]">
+                   class="group flex min-h-[174px] flex-col rounded-xl border border-[#E4E8E3] bg-white p-5 transition-colors hover:border-[#B9CEBF]">
                     <div class="flex items-center justify-between">
                         <span class="text-[10px] font-semibold uppercase tracking-[.14em] text-[#929A92]">Publik</span>
                         <svg class="h-[18px] w-[18px] text-[#7A8B7D] transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
                     </div>
                     <h4 class="mt-5 text-[15px] font-semibold text-[#343B35]">Galeri publik</h4>
                     <p class="mt-1.5 max-w-[32ch] text-xs leading-5 text-[#818981]">Lihat dokumentasi kegiatan yang sudah diterbitkan untuk pengunjung.</p>
-                    <span class="mt-auto pt-5 text-xs font-medium text-[#315B43]">Lihat galeri</span>
+                    <span class="mt-auto pt-5 text-xs font-medium text-[#1F5C3D]">Lihat galeri</span>
                 </a>
             @endif
         </div>

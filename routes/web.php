@@ -7,6 +7,9 @@ use App\Http\Controllers\AlbumController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\PublicGalleryController;
+use App\Models\Album;
+use App\Models\User;
+use App\Support\Access\PermissionNames;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -14,7 +17,37 @@ Route::get('/', [PublicGalleryController::class, 'index'])
     ->name('home');
 
 Route::get('/dashboard', function (Request $request) {
-    return view('dashboard', ['user' => $request->user()]);
+    $user = $request->user();
+
+    $accountStats = null;
+
+    if ($user->can(PermissionNames::USERS_VIEW)) {
+        $accountStats = [
+            'active' => User::query()->where('account_status', 'active')->count(),
+            'pending' => User::query()->where('account_status', 'pending')->count(),
+        ];
+    }
+
+    $canViewAllEvents = $user->can(PermissionNames::EVENTS_CREATE)
+        || $user->can(PermissionNames::MEDIA_REVIEW)
+        || $user->can(PermissionNames::MEDIA_APPROVE)
+        || $user->can(PermissionNames::MEDIA_REJECT);
+
+    $albumQuery = Album::query();
+
+    if (! $canViewAllEvents) {
+        $albumQuery->whereHas('event.memberships', function ($builder) use ($user): void {
+            $builder->where('user_id', $user->getKey())
+                ->where('status', 'active');
+        });
+    }
+
+    return view('dashboard', [
+        'user' => $user,
+        'accountStats' => $accountStats,
+        'albumCount' => config('events.enabled') ? $albumQuery->count() : null,
+        'canViewAllEvents' => $canViewAllEvents,
+    ]);
 })
     ->middleware(['auth', 'account.active'])
     ->name('dashboard');
