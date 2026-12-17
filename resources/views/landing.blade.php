@@ -6,6 +6,7 @@
     <meta name="robots" content="index, follow">
     <meta name="description" content="Galeri dokumentasi resmi SMKN 1 Krangkeng. Setiap momen punya cerita.">
     <meta name="theme-color" content="#0D2B1D">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <title>Galeri Sekolah SMKN 1 Krangkeng</title>
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=dancing-script:600,700&display=swap" rel="stylesheet">
@@ -62,7 +63,7 @@
     <header id="site-header" data-scrolled="false" class="fixed top-0 z-50 w-full">
         <div class="nav-inner mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
             <a href="{{ route('home') }}" class="group flex min-w-0 items-center gap-3">
-                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[color:var(--smkn-gold)] text-sm font-black tracking-wide text-[color:var(--smkn-kretek-deep)] shadow-lg shadow-black/20 transition group-hover:-rotate-3">GS</span>
+                <img src="{{ asset('images/crest-smkn1-krangkeng.webp') }}" alt="Lambang SMKN 1 Krangkeng" width="48" height="52" decoding="async" class="h-12 w-12 shrink-0 object-contain">
                 <span class="min-w-0">
                     <span class="block truncate text-sm font-extrabold tracking-[0.1em] text-white">GALERI SEKOLAH</span>
                     <span class="mt-0.5 block truncate text-xs font-medium text-[color:var(--smkn-gold)]">SMKN 1 Krangkeng</span>

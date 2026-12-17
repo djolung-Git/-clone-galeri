@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#0D2B1D">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <title>@yield('page-title', 'Dashboard') · {{ config('app.name', 'Galeri Sekolah') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
@@ -149,7 +150,7 @@
     <aside class="app-sidebar fixed inset-y-0 left-0 z-30 hidden w-64 flex-col lg:flex">
         <div class="border-b border-[#E7E8E2] px-5 py-5">
             <a href="{{ route('dashboard') }}" class="flex items-center gap-3">
-                <span class="app-brand-mark">GS</span>
+                <img src="{{ asset('images/crest-smkn1-krangkeng.webp') }}" alt="Lambang SMKN 1 Krangkeng" width="48" height="52" decoding="async" class="h-12 w-12 shrink-0 object-contain">
                 <span class="min-w-0">
                     <span class="block truncate text-[12px] font-bold tracking-[.08em] text-[#303630]">GALERI SEKOLAH</span>
                     <span class="mt-1 block text-[11px] text-[#878C84]">SMKN 1 Krangkeng</span>
@@ -241,7 +242,7 @@
         <header class="app-topbar sticky top-0 z-20">
             <div class="mx-auto flex max-w-screen-2xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
                 <div class="flex min-w-0 items-center gap-3">
-                    <span class="app-brand-mark lg:hidden">GS</span>
+                    <img src="{{ asset('images/crest-smkn1-krangkeng.webp') }}" alt="Lambang SMKN 1 Krangkeng" width="40" height="44" decoding="async" class="h-10 w-10 shrink-0 object-contain lg:hidden">
                     <div class="min-w-0">
                         <p class="text-[10px] font-semibold uppercase tracking-[.14em] text-[#1F5C3D]">@yield('page-kicker', 'SMKN 1 Krangkeng')</p>
                         <h1 class="mt-0.5 truncate text-lg font-semibold tracking-tight text-[#292D29]">@yield('page-title', 'Dashboard')</h1>
@@ -280,7 +281,7 @@
                         <div class="my-1 border-t border-[#E7E8E2]"></div>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button type="submit" class="w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-[#A65338] hover:bg-[#F8F1EE]">Keluar</button>
+                            <button type="submit" class="w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-[#1F5C3D] hover:bg-[#E7F4ED]">Keluar</button>
                         </form>
                     </nav>
                 </details>
