@@ -32,9 +32,9 @@
         .nav-link:hover::after, .nav-link[aria-current="page"]::after { transform: scaleX(1); }
 
         /* ===== Hero "timed cards opening" ===== */
-        .hero { --cw: 7.5rem; --ch: 10.65rem; --gap: .65rem; --card-step: calc(var(--cw) * .62); --interval: 6000ms; min-height: calc(100svh - 7.25rem); }
-        @media (min-width: 640px) { .hero { --cw: 9rem; --ch: 12.75rem; --gap: .8rem; --card-step: calc(var(--cw) * .62); min-height: calc(100svh - 4.5rem); } }
-        @media (min-width: 1024px) { .hero { --cw: 10rem; --ch: 14rem; --gap: .9rem; --card-step: calc(var(--cw) * .62); min-height: max(640px, calc(100svh - 4.5rem)); } }
+        .hero { --cw: 9.5rem; --ch: 13.3rem; --gap: .7rem; --card-step: calc(var(--cw) * .58); --interval: 6000ms; min-height: calc(100svh - 7.25rem); }
+        @media (min-width: 640px) { .hero { --cw: 12rem; --ch: 16.8rem; --gap: .85rem; --card-step: calc(var(--cw) * .58); min-height: calc(100svh - 4.5rem); } }
+        @media (min-width: 1024px) { .hero { --cw: 14.5rem; --ch: 20.3rem; --gap: 1rem; --card-step: calc(var(--cw) * .58); min-height: max(640px, calc(100svh - 4.5rem)); } }
         .font-condensed { font-family: 'Bebas Neue', 'Oswald', 'Arial Narrow', Impact, sans-serif; }
 
         .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.07); transition: opacity .9s ease, transform 7s ease-out; }
@@ -53,7 +53,7 @@
 
         .hero-album-stage { position: relative; display: flex; width: 100%; min-width: 0; flex-direction: column; align-items: flex-end; align-self: end; justify-self: end; margin-top: auto; }
         .hero-cards { position: relative; width: 100%; height: var(--ch); }
-        .hero-card { position: absolute; top: 0; right: 0; left: auto; width: var(--cw); height: var(--ch); padding: 0; border: 1px solid rgba(255, 255, 255, .22); border-radius: 1rem; overflow: hidden; cursor: pointer; text-align: left; color: #fff; background: var(--smkn-kretek-deep); box-shadow: 0 18px 40px -14px rgba(0, 0, 0, .6); transform: translateX(calc(var(--slot) * var(--card-step) * -1)); transition: transform .8s cubic-bezier(.2, .8, .2, 1), opacity .5s ease, border-color .25s ease; }
+        .hero-card { position: absolute; top: 0; right: 0; left: auto; width: var(--cw); height: var(--ch); padding: 0; border: 1px solid rgba(255, 255, 255, .22); border-radius: 1rem; overflow: hidden; cursor: pointer; text-align: left; color: #fff; background: var(--smkn-kretek-deep); box-shadow: 0 18px 40px -14px rgba(0, 0, 0, .6); transform: translate3d(calc(var(--slot) * var(--card-step) * -1), 0, 0); transition: transform 1s cubic-bezier(.22, 1, .36, 1), opacity .55s ease, border-color .25s ease; will-change: transform; backface-visibility: hidden; }
         .hero-card:hover { border-color: var(--smkn-gold); }
         .hero-card:focus-visible { outline: 2px solid var(--smkn-gold); outline-offset: 3px; }
         .hero-card.is-current { opacity: 0; pointer-events: none; }
@@ -61,7 +61,7 @@
         .hero-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
         .hero-card:hover img { transform: scale(1.06); }
 
-        .hero-opener { position: absolute; z-index: 1; overflow: hidden; background-size: cover; background-position: center; pointer-events: none; will-change: left, top, width, height; }
+        .hero-opener { position: absolute; z-index: 1; overflow: hidden; box-sizing: border-box; border: 1px solid rgba(255, 255, 255, .24); background-size: cover; background-position: center; background-repeat: no-repeat; pointer-events: none; transform-origin: center center; backface-visibility: hidden; will-change: transform; }
         .hero-opener::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, rgba(13, 43, 29, .9), rgba(13, 43, 29, .45) 50%, transparent), linear-gradient(to top, rgba(13, 43, 29, .9), transparent 55%, rgba(13, 43, 29, .35)); }
 
         .hero-btn { display: inline-flex; height: 2.75rem; width: 2.75rem; align-items: center; justify-content: center; border-radius: 9999px; border: 1px solid rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .08); color: #fff; backdrop-filter: blur(6px); transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
@@ -302,7 +302,7 @@
         if (!hero || total < 2) return;
 
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const OPEN_MS = 850;
+        const OPEN_MS = 1120;
         let active = 0;
         let busy = false;
         const slotOf = (i, a) => ((i - a + total) % total) - 1;
@@ -359,19 +359,21 @@
 
             const card = cards[target];
             const bg = bgs[target];
-            const hr = hero.getBoundingClientRect();
-            const cr = card.getBoundingClientRect();
-            const inHero = cr.right > hr.left + 8 && cr.left < hr.right - 8
-                && cr.bottom > hr.top + 8 && cr.top < hr.bottom - 8;
-            const canOpen = !reduced && inHero && typeof card.animate === 'function';
-            const prev = active;
+            const heroRect = hero.getBoundingClientRect();
+            const cardRect = card.getBoundingClientRect();
+            const cardVisible = cardRect.right > heroRect.left + 8
+                && cardRect.left < heroRect.right - 8
+                && cardRect.bottom > heroRect.top + 8
+                && cardRect.top < heroRect.bottom - 8;
+            const canOpen = !reduced && cardVisible && typeof card.animate === 'function';
+            const previous = active;
 
             if (!canOpen) {
                 active = target;
                 setSlides();
                 restartProgress();
                 showBg(active, false);
-                setCards(prev);
+                setCards(previous);
                 return;
             }
 
@@ -379,59 +381,71 @@
             let opener = null;
 
             try {
-                // Tunggu foto resolusi penuh siap agar animasi tidak blur atau berganti mendadak.
-                try { if (bg?.decode) await bg.decode(); } catch (e) { /* gunakan sumber yang tersedia */ }
-                const backgroundSrc = bg?.currentSrc || bg?.src || card.querySelector('img')?.currentSrc;
+                // Pastikan foto resolusi penuh sudah siap sebelum animasi dimulai.
+                try {
+                    if (bg?.decode) await bg.decode();
+                } catch (e) {
+                    // Tetap lanjut dengan sumber gambar yang tersedia.
+                }
 
+                const imageSrc = bg?.currentSrc || bg?.src || card.querySelector('img')?.currentSrc;
                 active = target;
                 setSlides();
                 restartProgress();
 
-                if (!backgroundSrc) {
+                if (!imageSrc) {
                     showBg(active, false);
-                    setCards(prev);
+                    setCards(previous);
                     return;
                 }
 
+                const left = cardRect.left - heroRect.left;
+                const top = cardRect.top - heroRect.top;
+                const scale = Math.max(heroRect.width / cardRect.width, heroRect.height / cardRect.height) * 1.015;
+                const moveX = heroRect.width / 2 - (left + cardRect.width / 2);
+                const moveY = heroRect.height / 2 - (top + cardRect.height / 2);
+
                 opener = document.createElement('div');
                 opener.className = 'hero-opener';
-                opener.style.backgroundImage = 'url("' + backgroundSrc + '")';
-
-                const from = {
-                    left: cr.left - hr.left + 'px',
-                    top: cr.top - hr.top + 'px',
-                    width: cr.width + 'px',
-                    height: cr.height + 'px',
-                    borderRadius: '16px',
-                };
-                const to = {
-                    left: '0px',
-                    top: '0px',
-                    width: hr.width + 'px',
-                    height: hr.height + 'px',
-                    borderRadius: '0px',
-                };
-
-                Object.assign(opener.style, from);
+                opener.style.left = left + 'px';
+                opener.style.top = top + 'px';
+                opener.style.width = cardRect.width + 'px';
+                opener.style.height = cardRect.height + 'px';
+                opener.style.backgroundImage = 'url("' + imageSrc + '")';
                 hero.appendChild(opener);
-                setCards(prev);
 
-                await opener.animate([from, to], {
+                setCards(previous);
+
+                // Hanya transform yang bergerak: browser dapat menjalankannya di compositor.
+                await opener.animate([
+                    {
+                        transform: 'translate3d(0, 0, 0) scale(1)',
+                        borderRadius: '16px',
+                        borderColor: 'rgba(255, 255, 255, .24)',
+                    },
+                    {
+                        transform: 'translate3d(' + moveX + 'px, ' + moveY + 'px, 0) scale(' + scale + ')',
+                        borderRadius: '0px',
+                        borderColor: 'rgba(255, 255, 255, 0)',
+                    },
+                ], {
                     duration: OPEN_MS,
-                    easing: 'cubic-bezier(.7, 0, .2, 1)',
+                    easing: 'cubic-bezier(.22, 1, .36, 1)',
                     fill: 'forwards',
                 }).finished;
 
+                // Tukar ke foto hero, lalu lepaskan lapisan pembuka tanpa kilatan.
                 showBg(active, true);
                 await opener.animate([{ opacity: 1 }, { opacity: 0 }], {
-                    duration: 350,
+                    duration: 240,
+                    easing: 'ease-out',
                     fill: 'forwards',
                 }).finished;
             } catch (e) {
                 active = target;
                 setSlides();
                 showBg(active, true);
-                setCards(prev);
+                setCards(previous);
             } finally {
                 opener?.remove();
                 busy = false;
