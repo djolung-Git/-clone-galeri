@@ -11,44 +11,26 @@
 }
 
 
-/* One restrained upward motion, shared by every page in the website. */
-@view-transition {
-    navigation: auto;
-}
-
-::view-transition-group(root) {
-    animation-duration: 560ms;
-    animation-timing-function: cubic-bezier(.22, 1, .36, 1);
-}
-
-::view-transition-old(root) {
-    animation: none;
-}
-
-::view-transition-new(root) {
-    animation: page-slide-up 560ms cubic-bezier(.22, 1, .36, 1) both;
-}
-
-@keyframes page-slide-up {
+/* Page entrance motion, adapted directly from BillingKelas. */
+@keyframes page-rise-in {
     from {
-        transform: translateY(12px);
+        opacity: 0;
+        transform: translateY(14px);
     }
 
     to {
+        opacity: 1;
         transform: translateY(0);
     }
 }
 
-/* Same entrance motion for browsers without cross-document View Transitions. */
-html.no-cross-document-transitions body {
-    animation: page-slide-up 560ms cubic-bezier(.22, 1, .36, 1) both;
+/* Every screen uses its main content as the single animated page wrapper. */
+main {
+    animation: page-rise-in .48s cubic-bezier(.2, .75, .25, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    ::view-transition-group(root),
-    ::view-transition-old(root),
-    ::view-transition-new(root),
-    html.no-cross-document-transitions body {
+    main {
         animation: none !important;
     }
 }

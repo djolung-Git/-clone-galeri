@@ -1,13 +1,4 @@
-const initPageNavigationTransitions = () => {
-    const supportsCrossDocumentTransitions =
-        typeof document.startViewTransition === 'function' &&
-        typeof CSS !== 'undefined' &&
-        CSS.supports('view-transition-name: root');
-
-    if (!supportsCrossDocumentTransitions) {
-        document.documentElement.classList.add('no-cross-document-transitions');
-    }
-};const initPublicGalleryLightbox = () => {
+const initPublicGalleryLightbox = () => {
     const modal = document.querySelector('#public-gallery-lightbox');
 
     if (!modal || modal.dataset.initialized === 'true') {
@@ -189,7 +180,6 @@ const initMediaUploadForm = () => {
 };
 
 const initializePublicPages = () => {
-    initPageNavigationTransitions();
     initPublicGalleryLightbox();
     initMediaUploadForm();
 };
