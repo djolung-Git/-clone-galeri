@@ -32,11 +32,11 @@
         .nav-link:hover::after, .nav-link[aria-current="page"]::after { transform: scaleX(1); }
 
         /* ===== Hero "timed cards opening" ===== */
-        .hero { --cw: clamp(10.5rem, 46vw, 14rem); --gap: .85rem; --interval: 5000ms; --ease-out: cubic-bezier(.22, 1, .36, 1); min-height: calc(100svh - 7.25rem); }
+        .hero { --cw: clamp(6.5rem, 34vw, 8rem); --gap: .55rem; --card-step: calc(var(--cw) * .72); --interval: 5000ms; --ease-out: cubic-bezier(.22, 1, .36, 1); min-height: calc(100svh - 7.25rem); }
         .hero { --ch: calc(var(--cw) * 1.42); }
-        @media (min-width: 640px) { .hero { --cw: clamp(12rem, 30vw, 17rem); --gap: 1rem; min-height: calc(100svh - 4.5rem); } }
-        @media (min-width: 768px) { .hero { --cw: clamp(12rem, min(27vw, 43svh), 21rem); --gap: 1rem; min-height: max(620px, calc(100svh - 4.5rem)); } }
-        @media (min-width: 1280px) { .hero { --cw: clamp(13rem, min(21vw, 43svh), 21rem); --gap: 1.15rem; min-height: max(700px, calc(100svh - 4.5rem)); } }
+        @media (min-width: 640px) { .hero { --cw: clamp(6.75rem, 18vw, 8.5rem); --gap: .65rem; --card-step: calc(var(--cw) * .72); min-height: calc(100svh - 4.5rem); } }
+        @media (min-width: 768px) { .hero { --cw: clamp(6rem, 10vw, 8.5rem); --gap: .65rem; --card-step: calc(var(--cw) * .72); min-height: max(620px, calc(100svh - 4.5rem)); } }
+        @media (min-width: 1280px) { .hero { --cw: clamp(7rem, 9vw, 9rem); --gap: .75rem; --card-step: calc(var(--cw) * .72); min-height: max(700px, calc(100svh - 4.5rem)); } }
         .font-condensed { font-family: 'Bebas Neue', 'Oswald', 'Arial Narrow', Impact, sans-serif; }
 
         .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1s ease; }
@@ -58,15 +58,11 @@
 
         .hero-cards { position: relative; height: var(--ch); }
 
-        /* Album cards sit a little lower and closer to the right edge on desktop. */
-        .hero-album-stage { position: relative; }
-        @media (min-width: 768px) {
-            .hero-album-stage { transform: translate(1rem, 1.5rem); }
-        }
-        @media (min-width: 1280px) {
-            .hero-album-stage { transform: translate(1.5rem, 2rem); }
-        }
-        .hero-card { position: absolute; left: 0; top: 0; width: var(--cw); height: var(--ch); padding: 0; border: 1px solid rgba(255, 255, 255, .22); border-radius: 1.25rem; overflow: hidden; cursor: pointer; text-align: left; color: #fff; background: var(--smkn-kretek-deep); box-shadow: 0 20px 44px -16px rgba(0, 0, 0, .65); transform: translate3d(calc(var(--slot) * (var(--cw) + var(--gap))), 0, 0); will-change: transform; transition: transform 1s var(--ease-out) calc((var(--slot) + 1) * 55ms), opacity .45s ease, border-color .25s ease; }
+        /* Compact album deck anchored to the hero's lower-right corner. */
+        .hero-album-stage { position: relative; display: flex; width: 100%; flex-direction: column; align-items: flex-end; align-self: end; justify-self: end; margin-top: auto; transform: translate(0, 1.25rem); }
+        @media (min-width: 768px) { .hero-album-stage { transform: translate(1rem, 2rem); } }
+        @media (min-width: 1280px) { .hero-album-stage { transform: translate(1.5rem, 2.5rem); } }
+        .hero-card { position: absolute; top: 0; right: 0; left: auto; width: var(--cw); height: var(--ch); padding: 0; border: 1px solid rgba(255, 255, 255, .22); border-radius: 1.25rem; overflow: hidden; cursor: pointer; text-align: left; color: #fff; background: var(--smkn-kretek-deep); box-shadow: 0 20px 44px -16px rgba(0, 0, 0, .65); transform: translate3d(calc(var(--slot) * var(--card-step) * -1), 0, 0); will-change: transform; transition: transform 1s var(--ease-out) calc((var(--slot) + 1) * 55ms), opacity .45s ease, border-color .25s ease; }
         .hero-card:hover { border-color: var(--smkn-gold); }
         .hero-card:focus-visible { outline: 2px solid var(--smkn-gold); outline-offset: 3px; }
         .hero-card.is-current { opacity: 0; pointer-events: none; }
@@ -176,7 +172,7 @@
                             @endforeach
                         </div>
 
-                        <div class="mt-6 flex items-center justify-between gap-4">
+                        <div class="mt-4 flex w-full items-center justify-end gap-4">
                             <div class="flex gap-2">
                                 <button type="button" id="prev-btn" class="hero-btn" aria-label="Album sebelumnya">
                                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
