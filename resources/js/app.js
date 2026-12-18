@@ -12,6 +12,13 @@ const initPublicGalleryLightbox = () => {
     const nextButton = modal.querySelector('[data-gallery-next]');
 
     if (!triggers.length || !image || !caption || !counter) return;
+
+    // main has an entrance transform, which would trap position:fixed inside its box.
+    // Move the lightbox to body so it covers the actual viewport and sits above the sticky navbar.
+    if (modal.parentElement !== document.body) {
+        document.body.appendChild(modal);
+    }
+
     modal.dataset.initialized = 'true';
 
     let activeIndex = 0;

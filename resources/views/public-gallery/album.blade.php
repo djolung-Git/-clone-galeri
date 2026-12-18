@@ -156,9 +156,9 @@
                 </div>
                 <span class="hidden shrink-0 border-l border-[#F4C84A]/70 pl-3 text-[9px] font-bold uppercase tracking-[.14em] text-white/45 sm:block">Momen sekolah, tersimpan di sini</span>
             </div>
-            <div class="relative flex min-h-0 w-full flex-1 items-center justify-center">
+            <div class="gallery-lightbox-stage">
                 <button type="button" data-gallery-prev class="absolute left-0 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#0D2B1D]/80 text-2xl leading-none text-white shadow-lg backdrop-blur-md transition duration-200 hover:border-[#F4C84A] hover:bg-[#F4C84A] hover:text-[#0D2B1D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4C84A] sm:left-3 sm:h-12 sm:w-12" aria-label="Foto sebelumnya"><span aria-hidden="true">‹</span></button>
-                <img data-gallery-image src="" alt="" class="block max-h-[calc(100dvh-12rem)] max-w-[calc(100vw-5.5rem)] select-none object-contain opacity-0 transition-opacity duration-200 sm:max-h-[calc(100dvh-13rem)] sm:max-w-[calc(100vw-10rem)]" draggable="false">
+                <img data-gallery-image src="" alt="" class="block max-h-full max-w-full select-none object-contain opacity-0 transition-opacity duration-200" draggable="false">
                 <p data-gallery-image-error class="hidden max-w-sm rounded-lg border border-white/15 bg-white/[.06] px-5 py-4 text-center text-sm text-white/75">Foto tidak dapat dimuat.</p>
                 <button type="button" data-gallery-next class="absolute right-0 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#0D2B1D]/80 text-2xl leading-none text-white shadow-lg backdrop-blur-md transition duration-200 hover:border-[#F4C84A] hover:bg-[#F4C84A] hover:text-[#0D2B1D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4C84A] sm:right-3 sm:h-12 sm:w-12" aria-label="Foto berikutnya"><span aria-hidden="true">›</span></button>
             </div>

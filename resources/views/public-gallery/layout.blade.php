@@ -57,6 +57,29 @@
             line-height: 1.12;
         }
         .gallery-muted { color: var(--gallery-muted); }
+        .gallery-lightbox-stage {
+            position: relative;
+            display: flex;
+            flex: 1 1 0%;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            min-height: 0;
+            overflow: hidden;
+        }
+        .gallery-lightbox-stage [data-gallery-image] {
+            display: block;
+            width: auto;
+            height: auto;
+            max-width: calc(100vw - 5.5rem);
+            max-height: 100%;
+            object-fit: contain;
+        }
+        @media (min-width: 640px) {
+            .gallery-lightbox-stage [data-gallery-image] {
+                max-width: calc(100vw - 10rem);
+            }
+        }
         .gallery-line { border-color: var(--gallery-line); }
         .gallery-photo {
             position: relative;
