@@ -63,10 +63,10 @@ jobs:
           ACTUAL_COMMIT="$(git rev-parse HEAD)"
           REMOTE_COMMIT="$(git rev-parse FETCH_HEAD)"
           test "$ACTUAL_COMMIT" = "$REMOTE_COMMIT"
-          grep -Fq 'gallery-slide.is-active' resources/views/landing.blade.php
-          grep -Fq 'Setiap Momen,' resources/views/landing.blade.php
-          grep -Fq -- '--smkn-kretek: #1F5C3D' resources/views/landing.blade.php
-          grep -Fq -- '--smkn-gold: #F4C84A' resources/views/landing.blade.php
+          grep -Fq 'Satu sekolah,' resources/views/landing.blade.php
+          grep -Fq 'Jelajahi kegiatan' resources/views/landing.blade.php
+          grep -Fq -- '--school-green: #1F5C3D' resources/views/landing.blade.php
+          grep -Fq -- '--school-gold: #C99A1B' resources/views/landing.blade.php
           ! grep -Eq 'blue-[0-9]+|#2563eb' resources/views/landing.blade.php
 
           export PATH="/home/ghrunner/.local/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
@@ -114,7 +114,7 @@ jobs:
             exit 1
           fi
 
-          grep -Fq 'Setiap Momen,' "$RESPONSE_FILE"
+          grep -Fq 'banyak cerita.' "$RESPONSE_FILE"
 
           echo "Deployed commit: $ACTUAL_COMMIT"
           echo "Laravel view cache: cleared"
